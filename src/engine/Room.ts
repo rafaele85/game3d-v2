@@ -3,6 +3,8 @@ import { createLights } from './Light.js';
 
 export const WALL_THICKNESS = 0.01;
 export const WALL_SPACING = 0.09;
+export const DOORWAY_WIDTH = 2;
+export const DOORWAY_HEIGHT = 2;
 
 type LightConfig = {
   relativeDirection: {
@@ -29,6 +31,7 @@ export type RoomConfig = {
     g: number,
     b: number,
   },
+  doorways: ('front' | 'back' | 'left' | 'right')[],
 };
 
 type RoomMeshes = {
@@ -97,20 +100,22 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   walls.push(backWall);
 
   const leftWall = MeshBuilder.CreateBox('leftWall', { 
-    width: WALL_THICKNESS, 
+    width: config.depth, 
     height: config.height, 
-    depth: config.depth, 
+    depth: WALL_THICKNESS, 
   }, scene);
   leftWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
+  leftWall.rotation.y = Math.PI / 2;
   leftWall.material = wallMaterial;
   walls.push(leftWall);
 
   const rightWall = MeshBuilder.CreateBox('rightWall', { 
-    width: WALL_THICKNESS, 
+    width: config.depth, 
     height: config.height, 
-    depth: config.depth, 
+    depth: WALL_THICKNESS, 
   }, scene);
   rightWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
+  rightWall.rotation.y = Math.PI / 2;
   rightWall.material = wallMaterial;
   walls.push(rightWall);
 

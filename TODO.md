@@ -84,6 +84,24 @@
 - [x] Starting room uses positionRelative: { previousRoom: 'none', direction: 'front' }
 - [x] Test: All rooms positioned correctly with perfect wall adjacency
 
+## Iteration 9: Thin Walls Implementation ✅
+**Goal**: Replace overlapping walls with thin walls separated by gaps
+
+- [x] Implement thin walls (0.01 thickness) with gap spacing (0.09 separation)
+- [x] Update room positioning logic to include wall spacing between adjacent rooms  
+- [x] Modify collision detection to work with new effective wall thickness
+- [x] Eliminate z-fighting and wall overlap issues with spatial separation
+- [x] Test: All rooms render correctly with maintained colors and collision functionality
+
+## Iteration 10: Simple Doorways Implementation
+**Goal**: Add doorway gaps in walls between adjacent rooms to allow player movement
+
+- [ ] Add doorway configuration to room adjacency system
+- [ ] Implement doorway gaps in wall generation (remove wall sections where doorways exist)
+- [ ] Ensure doorways align properly between adjacent rooms
+- [ ] Test: Player can move between rooms through doorways
+- [ ] Test: Collision detection still works with doorway gaps
+
 ## Future Iterations (V1)
 - Create single shared walls between adjacent rooms instead of two overlapping walls
 - Update player.currentRoom when player moves from room to room

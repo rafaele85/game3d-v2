@@ -15,6 +15,7 @@ const LEVEL_CONFIG: LevelConfig = {
         { relativeDirection: { x: -3, y: 2, z: -3 } },
       ],
       wallColor: { r: 0, g: 0, b: 1 },
+      doorways: ['right', 'left', 'front', 'back'],
     },
     {
       name: 'right-room',
@@ -26,6 +27,7 @@ const LEVEL_CONFIG: LevelConfig = {
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
       wallColor: { r: 1, g: 0, b: 0 },
+      doorways: ['left'],
     },
     {
       name: 'left-room',
@@ -37,6 +39,7 @@ const LEVEL_CONFIG: LevelConfig = {
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
       wallColor: { r: 1, g: 1, b: 0 },
+      doorways: ['right'],
     },
     {
       name: 'front-room',
@@ -48,6 +51,7 @@ const LEVEL_CONFIG: LevelConfig = {
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
       wallColor: { r: 0, g: 1, b: 0 },
+      doorways: ['back'],
     },
     {
       name: 'back-room',
@@ -59,9 +63,10 @@ const LEVEL_CONFIG: LevelConfig = {
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
       wallColor: { r: 0.6, g: 0.3, b: 0 },
+      doorways: ['front'],
     },
   ],
-  playerStartingRoom: 'right-room',
+  playerStartingRoom: 'main-hall',
 };
 
 type GameSceneState = {

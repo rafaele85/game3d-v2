@@ -104,10 +104,21 @@ Adjacent rooms follow precise mathematical rules to ensure perfect wall overlapp
 - Anchor room's back wall inner face = New room's front wall outer face (same Z)
 - Anchor room's back wall outer face = New room's front wall inner face (same Z)
 
-### Wall Overlapping Implementation
-Currently, adjacent rooms create two overlapping walls that share the same WALL_THICKNESS space. The walls perfectly overlap with their inner and outer faces at the exact same coordinates, creating seamless adjacency.
+### Thin Wall Implementation with Gap Spacing
+Adjacent rooms now use thin walls (0.01 thickness) separated by gaps instead of overlapping walls. The system creates a 0.9 gap between the centers of adjacent walls to eliminate z-fighting and overlap issues.
 
-**Note**: Future optimization will replace overlapping walls with single shared walls between adjacent rooms.
+**Key Implementation Details:**
+- Wall thickness: 0.01 units (very thin)
+- Gap between wall centers: 0.9 units
+- Total separation: 0.09 units between wall surfaces
+- Each room creates its own walls independently
+- No shared walls between rooms - spatial separation handles adjacency
+
+**Benefits:**
+- Eliminates z-fighting and visual artifacts from overlapping geometry
+- Simplifies wall management (no shared wall logic needed)
+- Maintains room adjacency through gap spacing
+- Preserves collision detection functionality
 
 ## Current Implementation Status
 
