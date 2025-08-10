@@ -4,7 +4,7 @@ import { createLights } from './Light.js';
 const WALL_THICKNESS = 0.1;
 
 type LightConfig = {
-  relativePosition: {
+  relativeDirection: {
     x: number;
     y: number;
     z: number;

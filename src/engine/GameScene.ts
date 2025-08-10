@@ -11,8 +11,8 @@ const LEVEL_CONFIG: LevelConfig = {
       height: 4,
       position: { x: 0, y: 0, z: 0 },
       lights: [
-        { relativePosition: { x: 0, y: 2, z: 0 } },
-        { relativePosition: { x: -3, y: 2, z: -3 } },
+        { relativeDirection: { x: 0, y: 2, z: 0 } },
+        { relativeDirection: { x: -3, y: 2, z: -3 } },
       ],
     },
   ],
