@@ -83,9 +83,12 @@
     "prefer-spread": "error",
     "prefer-template": "error",
     "@typescript-eslint/no-unused-vars": "error",
-    "@typescript-eslint/explicit-function-return-type": "error",
+    "@typescript-eslint/explicit-function-return-type": "off",
+    "@typescript-eslint/explicit-module-boundary-types": "off",
     "@typescript-eslint/no-explicit-any": "error",
     "@typescript-eslint/no-floating-promises": "error",
-    "no-magic-numbers": ["error", { "ignore": [-1, 0, 1] }]
+    "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+    "max-params": ["error", 2],
+    "no-magic-numbers": ["error", { "ignore": [-1, 0, 1, 2] }]
   }
 }

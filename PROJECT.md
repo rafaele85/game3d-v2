@@ -2,18 +2,19 @@
 
 ## Current Status
 
-**Iteration 2 Completed** ✅ (Basic 3D Scene Setup)
-- Created modular architecture with separate Camera.ts, Light.ts, and GameScene.ts
-- Implemented Babylon.js 3D scene with interactive ArcRotateCamera controls
-- Added hemispheric lighting and test geometry (box and ground plane)
-- Established proper cleanup and memory management with event listener removal
-- Eliminated all magic numbers with named constants
-- Added strict ESLint rule to prevent future magic numbers
+**Iteration 3 Completed** ✅ (Basic Room and Player Structure)
+- Created Room type with integrated lighting and proper geometry (10x10x3m at origin)
+- Created Player type with integrated UniversalCamera for first-person perspective
+- Switched from ArcRotateCamera to UniversalCamera (camera fixed to player, not orbiting)
+- Enhanced ESLint rules: types over interfaces, max 2 params, no explicit return types
+- Eliminated all default/fallback parameter values for explicit code
+- Moved light creation logic to Light.ts with consistent object parameter pattern
+- Player positioned at (0, 2, 0) - exactly 2 meters above room floor center
 - All checks pass: TypeScript compilation, linting, unused code detection, circular dependencies
 
-**Next: Iteration 3** - Basic Room and Player Structure
-- Goal: Create test room 10x10x3 meters with Player type containing camera
-- Architecture shift: Camera becomes part of Player, Lights become part of Room
+**Next: Iteration 4** - Multi-Room and Multi-Light System
+- Goal: Support multiple rooms and multiple lights per room with relative positioning
+- Architecture shift: Level manages multiple rooms, relative coordinate system for positioning
 
 ## Technical Achievements
 

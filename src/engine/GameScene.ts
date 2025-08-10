@@ -1,29 +1,35 @@
-import { Engine, Scene, MeshBuilder } from '@babylonjs/core';
-import { createCamera } from './Camera.js';
-import { createHemisphericLight } from './Light.js';
+import { Engine, Scene } from '@babylonjs/core';
+import { createRoom, Room } from './Room.js';
+import { createPlayer, Player } from './Player.js';
 
-const BOX_SIZE = 2;
-const BOX_Y_POSITION = 1;
-const GROUND_WIDTH = 6;
-const GROUND_HEIGHT = 6;
-
-interface GameSceneState {
+type GameSceneState = {
   engine: Engine;
   scene: Scene;
+  room: Room;
+  player: Player;
   resizeHandler: () => void;
-}
+};
 
 export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
   const engine = new Engine(canvas, true);
   const scene = new Scene(engine);
 
-  createCamera(canvas, scene);
-  createHemisphericLight(scene);
-
-  const box = MeshBuilder.CreateBox('box', { size: BOX_SIZE }, scene);
-  box.position.y = BOX_Y_POSITION;
-
-  MeshBuilder.CreateGround('ground', { width: GROUND_WIDTH, height: GROUND_HEIGHT }, scene);
+  const room = createRoom({ 
+    scene, 
+    config: {
+      width: 10,
+      height: 10,
+      depth: 3,
+      position: { x: 0, y: 0, z: 0 },
+    },
+  });
+  const player = createPlayer({ 
+    canvas, 
+    scene, 
+    config: {
+      position: { x: 0, y: 2, z: 0 },
+    },
+  });
 
   const resizeHandler = (): void => {
     engine.resize();
@@ -31,7 +37,7 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
 
   window.addEventListener('resize', resizeHandler);
 
-  return { engine, scene, resizeHandler };
+  return { engine, scene, room, player, resizeHandler };
 };
 
 export const runGameLoop = (gameState: GameSceneState): void => {

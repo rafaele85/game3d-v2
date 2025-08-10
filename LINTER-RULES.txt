@@ -164,4 +164,11 @@ prefer-spread: Encourages spread syntax over .apply()
 
 prefer-template: Requires template literals over string concatenation
 
-No magic numbers (exceptions: 0, 1, -1)
+No magic numbers (exceptions: 0, 1, -1, 2)
+
+Prefer typescript types over interfaces 
+
+No explicit function return types
+
+Max number of function arguments: 2. If there are more than 2 arguments, wrap them into an object
+

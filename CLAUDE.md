@@ -31,6 +31,13 @@ At the end of each iteration, automatically perform these steps without asking f
 - Clean separation of concerns
 - Avoid using classes; prefer modules and arrow functions over classes and methods
 
+## Code Style Guidelines
+- **Function Parameters**: Wrap into object if more than 2 arguments OR if 2 arguments have the same type
+- **Default Values**: Avoid fallback/default parameter values - be explicit with all parameters
+- **Types over Interfaces**: Always use `type` declarations instead of `interface`
+- **No Magic Numbers**: All numbers except -1, 0, 1, 2 must be named constants
+- **No Explicit Return Types**: Let TypeScript infer return types automatically
+
 ## Planned Directory Structure
 - /src/engine/ (core game engine components)
 - /src/game/ (game-specific logic)

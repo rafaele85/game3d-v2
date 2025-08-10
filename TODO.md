@@ -22,24 +22,30 @@
 - [x] Add proper cleanup and memory management
 - [x] Eliminate all magic numbers with named constants
 
-## Iteration 3: Basic Room and Player Structure
+## Iteration 3: Basic Room and Player Structure ✅
 **Goal**: Create test room 10x10x3 meters with Player type containing camera
 
-- [ ] Define RoomConfig interface for room dimensions and properties
-- [ ] Create Room type with lights integrated (not separate)
-- [ ] Create Player type with camera integrated (not separate)
-- [ ] Generate test room with walls, floor, ceiling (10x10x3 meters at origin)
-- [ ] Position camera/player inside the room
-- [ ] Test: 3D room renders with proper lighting and camera controls
+- [x] Define RoomConfig type for room dimensions and properties
+- [x] Create Room type with lights integrated (not separate)
+- [x] Create Player type with camera integrated (not separate)
+- [x] Generate test room with walls, floor, ceiling (10x10x3 meters at origin)
+- [x] Position camera/player inside the room
+- [x] Test: 3D room renders with proper lighting and camera controls
+- [x] Switch to UniversalCamera for first-person perspective (camera fixed to player)
+- [x] Add ESLint rules: types over interfaces, max 2 params, no magic numbers, no explicit return types
+- [x] Eliminate all default/fallback parameter values
+- [x] Move light creation logic to Light.ts with object parameters
 
-## Iteration 4: Player Movement System
-**Goal**: First-person camera with WASD movement
+## Iteration 4: Multi-Room and Multi-Light System
+**Goal**: Support multiple rooms and multiple lights per room with relative positioning
 
-- [ ] Implement InputManager for keyboard input
-- [ ] Add player movement controls (WASD)
-- [ ] Connect player movement to camera updates
-- [ ] Add collision boundaries with room walls
-- [ ] Test: Smooth WASD movement in first-person view within room
+- [ ] Define Level type to manage multiple rooms
+- [ ] Update Room type to support multiple lights (array of lights)
+- [ ] Add relative positioning system: coordinates relative to room floor center
+- [ ] Update Player positioning to be relative to room floor top face center
+- [ ] Update Light positioning to be relative to room floor top face center
+- [ ] Create test level with 2 connected rooms and multiple lights
+- [ ] Test: Multiple rooms render correctly with proper lighting and player positioning
 
 ## Future Iterations (V1)
 - Texture loading and application
