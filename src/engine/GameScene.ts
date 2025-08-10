@@ -61,7 +61,7 @@ const LEVEL_CONFIG: LevelConfig = {
       wallColor: { r: 0.6, g: 0.3, b: 0 },
     },
   ],
-  playerStartingRoom: 'main-hall',
+  playerStartingRoom: 'right-room',
 };
 
 type GameSceneState = {

@@ -1,5 +1,5 @@
 import { Vector3 } from '@babylonjs/core';
-import { WALL_THICKNESS } from './Room.js';
+import { WALL_THICKNESS, WALL_SPACING } from './Room.js';
 
 const PLAYER_RADIUS = 0.25;
 
@@ -16,10 +16,11 @@ type CheckCollisionParams = {
 };
 
 export const checkCollision = ({ newPosition, roomPosition, roomWidth, roomDepth }: CheckCollisionParams): CollisionResult => {
-  const wallInnerMinX = roomPosition.x - roomWidth / 2 + WALL_THICKNESS;
-  const wallInnerMaxX = roomPosition.x + roomWidth / 2 - WALL_THICKNESS;
-  const wallInnerMinZ = roomPosition.z - roomDepth / 2 + WALL_THICKNESS;
-  const wallInnerMaxZ = roomPosition.z + roomDepth / 2 - WALL_THICKNESS;
+  const effectiveWallThickness = WALL_THICKNESS + WALL_SPACING / 2;
+  const wallInnerMinX = roomPosition.x - roomWidth / 2 + effectiveWallThickness;
+  const wallInnerMaxX = roomPosition.x + roomWidth / 2 - effectiveWallThickness;
+  const wallInnerMinZ = roomPosition.z - roomDepth / 2 + effectiveWallThickness;
+  const wallInnerMaxZ = roomPosition.z + roomDepth / 2 - effectiveWallThickness;
   
   const correctedPosition = newPosition.clone();
   let hasCollision = false;

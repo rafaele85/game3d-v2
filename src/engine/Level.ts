@@ -1,5 +1,5 @@
 import { Scene } from '@babylonjs/core';
-import { createRoom, Room, RoomConfig } from './Room.js';
+import { createRoom, Room, RoomConfig, WALL_SPACING } from './Room.js';
 
 export type LevelConfig = {
   rooms: RoomConfig[],
@@ -34,13 +34,13 @@ const calculateAbsolutePosition = (roomConfig: RoomConfig, roomsMap: Map<string,
   let newZ: number = anchorPosition.z;
   
   if (direction === 'right') {
-    newX = anchorPosition.x + anchorRoom.width / 2 + roomConfig.width / 2;
+    newX = anchorPosition.x + anchorRoom.width / 2 + roomConfig.width / 2 + WALL_SPACING;
   } else if (direction === 'left') {
-    newX = anchorPosition.x - anchorRoom.width / 2 - roomConfig.width / 2;
+    newX = anchorPosition.x - anchorRoom.width / 2 - roomConfig.width / 2 - WALL_SPACING;
   } else if (direction === 'front') {
-    newZ = anchorPosition.z + anchorRoom.depth / 2 + roomConfig.depth / 2;
+    newZ = anchorPosition.z + anchorRoom.depth / 2 + roomConfig.depth / 2 + WALL_SPACING;
   } else if (direction === 'back') {
-    newZ = anchorPosition.z - anchorRoom.depth / 2 - roomConfig.depth / 2;
+    newZ = anchorPosition.z - anchorRoom.depth / 2 - roomConfig.depth / 2 - WALL_SPACING;
   }
   
   return { x: newX, y: anchorPosition.y, z: newZ };
