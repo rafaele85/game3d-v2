@@ -52,6 +52,7 @@ export const runGameLoop = (gameState: GameSceneState): void => {
 
 export const destroyScene = (gameState: GameSceneState): void => {
   window.removeEventListener('resize', gameState.resizeHandler);
+  gameState.player.camera.cleanup();
   gameState.scene.dispose();
   gameState.engine.dispose();
 };

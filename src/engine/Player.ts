@@ -1,6 +1,10 @@
 import { UniversalCamera, Scene, Vector3 } from '@babylonjs/core';
 import { createCamera } from './Camera.js';
 
+type CameraWithCleanup = UniversalCamera & {
+  cleanup: () => void;
+};
+
 export type PlayerConfig = {
   position: {
     x: number;
@@ -11,7 +15,7 @@ export type PlayerConfig = {
 
 export type Player = {
   config: PlayerConfig;
-  camera: UniversalCamera;
+  camera: CameraWithCleanup;
   position: Vector3;
 };
 

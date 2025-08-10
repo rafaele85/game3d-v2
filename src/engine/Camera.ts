@@ -19,15 +19,41 @@ export const clampPitchCamera = (camera: UniversalCamera, maxPitch: number): voi
   }
 };
 
-export const createCamera = ({ canvas, scene, position }: CreateCameraParams) => {
+type CameraWithCleanup = UniversalCamera & {
+  cleanup: () => void;
+};
+
+export const createCamera = ({ canvas, scene, position }: CreateCameraParams): CameraWithCleanup => {
   const camera = new UniversalCamera('camera', position, scene);
   camera.attachControl(canvas);
   camera.inertia = CAMERA_INERTIA;
   camera.angularSensibility = CAMERA_ANGULAR_SENSITIVITY;
   
+  // Pointer lock handlers
+  const handleCanvasClick = (): void => {
+    canvas.requestPointerLock();
+  };
+  
+  const handlePointerLockChange = (): void => {
+    if (document.pointerLockElement === null) {
+      // Pointer lock was released
+    }
+  };
+  
+  // Add event listeners
+  canvas.addEventListener('click', handleCanvasClick);
+  document.addEventListener('pointerlockchange', handlePointerLockChange);
+  
   scene.registerBeforeRender(() => {
     clampPitchCamera(camera, MAX_PITCH);
   });
   
-  return camera;
+  // Add cleanup function
+  const cameraWithCleanup = camera as CameraWithCleanup;
+  cameraWithCleanup.cleanup = (): void => {
+    canvas.removeEventListener('click', handleCanvasClick);
+    document.removeEventListener('pointerlockchange', handlePointerLockChange);
+  };
+  
+  return cameraWithCleanup;
 };
