@@ -37,6 +37,7 @@ At the end of each iteration, automatically perform these steps without asking f
 - **Types over Interfaces**: Always use `type` declarations instead of `interface`
 - **No Magic Numbers**: All numbers except -1, 0, 1, 2 must be named constants
 - **No Explicit Return Types**: Let TypeScript infer return types automatically
+- **No Expressions in Return**: Always return a single constant or variable, never expressions or calculations
 
 ## Planned Directory Structure
 - /src/engine/ (core game engine components)
@@ -53,15 +54,14 @@ At the end of each iteration, automatically perform these steps without asking f
 - **V3**: Add combat system with shotgun, health, and death mechanics
 
 ## Current Status
-**Iteration 4 Completed** ✅ (Multi-Room and Multi-Light System)
-- Level type manages multiple rooms with LevelConfig
-- Room type supports multiple lights per room with relative positioning
-- Player positioning relative to room floor center 
-- Light positioning relative to room floor center
-- Test level with 2 rooms: main-hall (20x10x4m, blue walls) and side-room (8x8x3m, red walls)
-- Multiple lights per room (main-hall: 2 lights, side-room: 3 lights)
-- All rooms render correctly with proper lighting and player positioning
+**Iteration 5 Completed** ✅ (WASD Movement)
+- InputManager handles WASD keyboard input with event listeners
+- Player movement system with MOVEMENT_SPEED constant (5 units/second)
+- W/S: Forward/backward movement relative to camera direction (horizontal only)
+- A/D: Left/right strafing movement (horizontal only)
+- Delta time-based movement in game loop for smooth 60fps performance
+- Movement restricted to horizontal plane (no vertical movement from camera pitch)
 
-Next: **Iteration 5** - WASD Movement (keyboard input and basic movement)
+Next: **Iteration 6** - Collision Detection (wall collision and room boundaries)
 
 

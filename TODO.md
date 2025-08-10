@@ -47,14 +47,14 @@
 - [x] Create test level with 2 connected rooms and multiple lights
 - [x] Test: Multiple rooms render correctly with proper lighting and player positioning
 
-## Iteration 5: WASD Movement ⏳
+## Iteration 5: WASD Movement ✅
 **Goal**: Add basic WASD keyboard movement for first-person navigation
 
-- [ ] Add keyboard input handling for WASD keys
-- [ ] Implement forward/backward movement (W/S) relative to camera direction
-- [ ] Implement left/right strafing movement (A/D)
-- [ ] Add movement speed constant
-- [ ] Test: Player can move around rooms using WASD keys
+- [x] Add keyboard input handling for WASD keys
+- [x] Implement forward/backward movement (W/S) relative to camera direction
+- [x] Implement left/right strafing movement (A/D)
+- [x] Add movement speed constant
+- [x] Test: Player can move around rooms using WASD keys
 
 ## Iteration 6: Collision Detection
 **Goal**: Add collision detection to prevent walking through walls

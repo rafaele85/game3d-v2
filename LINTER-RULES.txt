@@ -172,3 +172,5 @@ No explicit function return types
 
 Max number of function arguments: 2. If there are more than 2 arguments, wrap them into an object
 
+**No Expressions in Return**: Always return a single constant or variable, never expressions or calculations
+

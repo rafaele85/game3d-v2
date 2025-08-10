@@ -39,6 +39,7 @@ type GameSceneState = {
   level: Level;
   player: Player;
   resizeHandler: () => void;
+  lastFrameTime: number;
 };
 
 export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
@@ -64,18 +65,27 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
 
   window.addEventListener('resize', resizeHandler);
 
-  return { engine, scene, level, player, resizeHandler };
+  const lastFrameTime = performance.now();
+  const gameState = { engine, scene, level, player, resizeHandler, lastFrameTime };
+  return gameState;
 };
 
 export const runGameLoop = (gameState: GameSceneState): void => {
   gameState.engine.runRenderLoop(() => {
+    const currentTime = performance.now();
+    const deltaTimeMs = currentTime - gameState.lastFrameTime;
+    const MILLISECONDS_TO_SECONDS = 1000;
+    const deltaTime = deltaTimeMs / MILLISECONDS_TO_SECONDS;
+    gameState.lastFrameTime = currentTime;
+    
+    gameState.player.update(deltaTime);
     gameState.scene.render();
   });
 };
 
 export const destroyScene = (gameState: GameSceneState): void => {
   window.removeEventListener('resize', gameState.resizeHandler);
-  gameState.player.camera.cleanup();
+  gameState.player.cleanup();
   gameState.scene.dispose();
   gameState.engine.dispose();
 };
