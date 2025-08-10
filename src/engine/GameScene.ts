@@ -1,22 +1,10 @@
 import { Engine, Scene } from '@babylonjs/core';
-import { createRoom, Room } from './Room.js';
+import { createLevel, Level, LevelConfig } from './Level.js';
 import { createPlayer, Player } from './Player.js';
 
-type GameSceneState = {
-  engine: Engine;
-  scene: Scene;
-  room: Room;
-  player: Player;
-  resizeHandler: () => void;
-};
-
-export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
-  const engine = new Engine(canvas, true);
-  const scene = new Scene(engine);
-
-  const room = createRoom({ 
-    scene, 
-    config: {
+const LEVEL_CONFIG: LevelConfig = {
+  rooms: [
+    {
       width: 20,
       depth: 10,
       height: 4,
@@ -26,6 +14,24 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
         { relativePosition: { x: -3, y: 2, z: -3 } },
       ],
     },
+  ],
+};
+
+type GameSceneState = {
+  engine: Engine;
+  scene: Scene;
+  level: Level;
+  player: Player;
+  resizeHandler: () => void;
+};
+
+export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
+  const engine = new Engine(canvas, true);
+  const scene = new Scene(engine);
+
+  const level = createLevel({
+    scene,
+    config: LEVEL_CONFIG,
   });
   const player = createPlayer({ 
     canvas, 
@@ -41,7 +47,7 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
 
   window.addEventListener('resize', resizeHandler);
 
-  return { engine, scene, room, player, resizeHandler };
+  return { engine, scene, level, player, resizeHandler };
 };
 
 export const runGameLoop = (gameState: GameSceneState): void => {
