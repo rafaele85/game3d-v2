@@ -174,3 +174,5 @@ Max number of function arguments: 2. If there are more than 2 arguments, wrap th
 
 **No Expressions in Return**: Always return a single constant or variable, never expressions or calculations
 
+No TODO comments in code. All TODOs should go into TODO.md file
+

@@ -15,6 +15,7 @@ At the end of each iteration, automatically perform these steps without asking f
 
 ### Pre-Completion Checks (Auto-run):
 - [ ] Run `npm run check-all` to verify no TypeScript errors, linting issues, or unused code (NEVER run `npx tsc --noEmit` or `npm run lint` separately - always use check-all)
+- [ ] Check all modified .ts files against CODING_STYLE.md manual rules (no explicit return types, no default parameters, no expressions in return)
 - [ ] Provide user with `npm run dev` command to start dev server
 - [ ] Give clear validation steps to verify the iteration goal is achieved
 
@@ -32,12 +33,7 @@ At the end of each iteration, automatically perform these steps without asking f
 - Avoid using classes; prefer modules and arrow functions over classes and methods
 
 ## Code Style Guidelines
-- **Function Parameters**: Wrap into object if more than 2 arguments OR if 2 arguments have the same type
-- **Default Values**: Avoid fallback/default parameter values - be explicit with all parameters
-- **Types over Interfaces**: Always use `type` declarations instead of `interface`
-- **No Magic Numbers**: All numbers except -1, 0, 1, 2 must be named constants
-- **No Explicit Return Types**: Let TypeScript infer return types automatically
-- **No Expressions in Return**: Always return a single constant or variable, never expressions or calculations
+See CODING_STYLE.md for detailed coding standards. Key rules are automatically enforced by ESLint/TypeScript.
 
 ## Planned Directory Structure
 - /src/engine/ (core game engine components)
@@ -54,14 +50,15 @@ At the end of each iteration, automatically perform these steps without asking f
 - **V3**: Add combat system with shotgun, health, and death mechanics
 
 ## Current Status
-**Iteration 6 Completed** ✅ (Collision Detection)
-- CollisionDetection.ts module with boundary checking using player radius (0.25)
-- Player movement integrated with collision detection for all WASD directions
-- Wall clipping prevention: camera near plane set to 0.2 (larger than wall thickness 0.1)
-- Collision detection uses wall inner surfaces, not room boundaries
-- Player prevented from moving outside room boundaries with smooth collision response
-- Extracted updatePlayer as module-level exportable function
+**Iteration 7 Completed** ✅ (Player Room Tracking)
+- Added currentRoom property to Player type for better room state management
+- Player.currentRoom initialized to starting room in createPlayer function
+- Updated updatePlayer to use player.currentRoom.config instead of separate roomConfig parameter  
+- Simplified updatePlayer function signature by removing roomConfig parameter
+- Enhanced ESLint rules: added no-warning-comments to prevent TODO comments in code
+- Created CODING_STYLE.md with manual code review rules not enforced by tooling
+- All code now complies with CODING_STYLE.md (no explicit return types, no expressions in return)
 
-Next: **Iteration 7** - Player Room Tracking (add currentRoom to Player type)
+Next: **Iteration 8** - TBD
 
 

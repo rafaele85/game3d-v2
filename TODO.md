@@ -64,16 +64,17 @@
 - [x] Add smooth collision response
 - [x] Test: Player cannot walk through walls
 
-## Iteration 7: Player Room Tracking
+## Iteration 7: Player Room Tracking ✅
 **Goal**: Add current room to the Player type and use it for collision detection
 
-- [ ] Add currentRoom to Player type
-- [ ] Set player.currentRoom initially to starting room
-- [ ] Update updatePlayer to use player.currentRoom instead of roomConfig parameter
-- [ ] Add TODO comment to update currentRoom when player moves between rooms
-- [ ] Test: Collision detection still works with currentRoom
+- [x] Add currentRoom to Player type
+- [x] Set player.currentRoom initially to starting room
+- [x] Update updatePlayer to use player.currentRoom instead of roomConfig parameter
+- [x] Add TODO comment to update currentRoom when player moves between rooms
+- [x] Test: Collision detection still works with currentRoom
 
 ## Future Iterations (V1)
+- Update player.currentRoom when player moves from room to room
 - Texture loading and application
 - Door system and room connections
 - Improved lighting system

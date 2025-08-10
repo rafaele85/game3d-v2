@@ -3,7 +3,7 @@ import { createCamera } from './Camera.js';
 import { Level, findRoomByName } from './Level.js';
 import { createInputManager, InputManager } from './InputManager.js';
 import { checkCollision } from './CollisionDetection.js';
-import { RoomConfig } from './Room.js';
+import { Room } from './Room.js';
 
 type CameraWithCleanup = UniversalCamera & {
   cleanup: () => void;
@@ -18,6 +18,7 @@ export type Player = {
   camera: CameraWithCleanup;
   position: Vector3;
   inputManager: InputManager;
+  currentRoom: Room;
   update: (deltaTime: number) => void;
   cleanup: () => void;
 };
@@ -35,10 +36,9 @@ const MOVEMENT_SPEED = 5;
 type UpdatePlayerParams = {
   player: Player;
   deltaTime: number;
-  roomConfig: RoomConfig;
 };
 
-export const updatePlayer = ({ player, deltaTime, roomConfig }: UpdatePlayerParams): void => {
+export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
   const moveDistance = MOVEMENT_SPEED * deltaTime;
   
   if (player.inputManager.state.forward) {
@@ -50,9 +50,9 @@ export const updatePlayer = ({ player, deltaTime, roomConfig }: UpdatePlayerPara
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: roomConfig.position,
-      roomWidth: roomConfig.width,
-      roomDepth: roomConfig.depth,
+      roomPosition: player.currentRoom.config.position,
+      roomWidth: player.currentRoom.config.width,
+      roomDepth: player.currentRoom.config.depth,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -68,9 +68,9 @@ export const updatePlayer = ({ player, deltaTime, roomConfig }: UpdatePlayerPara
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: roomConfig.position,
-      roomWidth: roomConfig.width,
-      roomDepth: roomConfig.depth,
+      roomPosition: player.currentRoom.config.position,
+      roomWidth: player.currentRoom.config.width,
+      roomDepth: player.currentRoom.config.depth,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -86,9 +86,9 @@ export const updatePlayer = ({ player, deltaTime, roomConfig }: UpdatePlayerPara
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: roomConfig.position,
-      roomWidth: roomConfig.width,
-      roomDepth: roomConfig.depth,
+      roomPosition: player.currentRoom.config.position,
+      roomWidth: player.currentRoom.config.width,
+      roomDepth: player.currentRoom.config.depth,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -104,9 +104,9 @@ export const updatePlayer = ({ player, deltaTime, roomConfig }: UpdatePlayerPara
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: roomConfig.position,
-      roomWidth: roomConfig.width,
-      roomDepth: roomConfig.depth,
+      roomPosition: player.currentRoom.config.position,
+      roomWidth: player.currentRoom.config.width,
+      roomDepth: player.currentRoom.config.depth,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -130,16 +130,17 @@ export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParam
   const camera = createCamera({ canvas, scene, position });
   const inputManager = createInputManager();
   
-  const player = { config, camera, position, inputManager, update: () => {}, cleanup: () => {} };
+  const player = { config, camera, position, inputManager, currentRoom: startingRoom, update: () => {}, cleanup: () => {} };
   
-  const update = (deltaTime: number): void => {
-    updatePlayer({ player, deltaTime, roomConfig: startingRoom.config });
+  const update = (deltaTime: number) => {
+    updatePlayer({ player, deltaTime });
   };
   
-  const cleanup = (): void => {
+  const cleanup = () => {
     inputManager.cleanup();
     camera.cleanup();
   };
   
-  return { config, camera, position, inputManager, update, cleanup };
+  const playerInstance = { config, camera, position, inputManager, currentRoom: startingRoom, update, cleanup };
+  return playerInstance;
 };

@@ -89,6 +89,7 @@
     "@typescript-eslint/no-floating-promises": "error",
     "@typescript-eslint/consistent-type-definitions": ["error", "type"],
     "max-params": ["error", 2],
-    "no-magic-numbers": ["error", { "ignore": [-1, 0, 1, 2] }]
+    "no-magic-numbers": ["error", { "ignore": [-1, 0, 1, 2] }],
+    "no-warning-comments": ["error", { "terms": ["todo", "fixme", "hack", "bug"], "location": "anywhere" }]
   }
 }
