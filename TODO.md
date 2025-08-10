@@ -56,13 +56,22 @@
 - [x] Add movement speed constant
 - [x] Test: Player can move around rooms using WASD keys
 
-## Iteration 6: Collision Detection
+## Iteration 6: Collision Detection ✅
 **Goal**: Add collision detection to prevent walking through walls
 
-- [ ] Add collision detection with room walls
-- [ ] Prevent player from moving outside room boundaries
-- [ ] Add smooth collision response
-- [ ] Test: Player cannot walk through walls
+- [x] Add collision detection with room walls
+- [x] Prevent player from moving outside room boundaries
+- [x] Add smooth collision response
+- [x] Test: Player cannot walk through walls
+
+## Iteration 7: Player Room Tracking
+**Goal**: Add current room to the Player type and use it for collision detection
+
+- [ ] Add currentRoom to Player type
+- [ ] Set player.currentRoom initially to starting room
+- [ ] Update updatePlayer to use player.currentRoom instead of roomConfig parameter
+- [ ] Add TODO comment to update currentRoom when player moves between rooms
+- [ ] Test: Collision detection still works with currentRoom
 
 ## Future Iterations (V1)
 - Texture loading and application

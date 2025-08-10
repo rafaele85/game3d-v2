@@ -1,7 +1,7 @@
 import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, Color3 } from '@babylonjs/core';
 import { createLights } from './Light.js';
 
-const WALL_THICKNESS = 0.1;
+export const WALL_THICKNESS = 0.1;
 
 type LightConfig = {
   relativeDirection: {

@@ -3,6 +3,7 @@ import { UniversalCamera, Scene, Vector3 } from '@babylonjs/core';
 const CAMERA_INERTIA = 0.45;
 const CAMERA_ANGULAR_SENSITIVITY = 500;
 const MAX_PITCH = Math.PI / 2;
+const CAMERA_NEAR_PLANE = 0.2;
 
 type CreateCameraParams = {
   canvas: HTMLCanvasElement;
@@ -28,6 +29,8 @@ export const createCamera = ({ canvas, scene, position }: CreateCameraParams): C
   camera.attachControl(canvas);
   camera.inertia = CAMERA_INERTIA;
   camera.angularSensibility = CAMERA_ANGULAR_SENSITIVITY;
+  
+  camera.minZ = CAMERA_NEAR_PLANE;
   
   // Pointer lock handlers
   const handleCanvasClick = (): void => {

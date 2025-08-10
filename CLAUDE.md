@@ -54,14 +54,14 @@ At the end of each iteration, automatically perform these steps without asking f
 - **V3**: Add combat system with shotgun, health, and death mechanics
 
 ## Current Status
-**Iteration 5 Completed** ✅ (WASD Movement)
-- InputManager handles WASD keyboard input with event listeners
-- Player movement system with MOVEMENT_SPEED constant (5 units/second)
-- W/S: Forward/backward movement relative to camera direction (horizontal only)
-- A/D: Left/right strafing movement (horizontal only)
-- Delta time-based movement in game loop for smooth 60fps performance
-- Movement restricted to horizontal plane (no vertical movement from camera pitch)
+**Iteration 6 Completed** ✅ (Collision Detection)
+- CollisionDetection.ts module with boundary checking using player radius (0.25)
+- Player movement integrated with collision detection for all WASD directions
+- Wall clipping prevention: camera near plane set to 0.2 (larger than wall thickness 0.1)
+- Collision detection uses wall inner surfaces, not room boundaries
+- Player prevented from moving outside room boundaries with smooth collision response
+- Extracted updatePlayer as module-level exportable function
 
-Next: **Iteration 6** - Collision Detection (wall collision and room boundaries)
+Next: **Iteration 7** - Player Room Tracking (add currentRoom to Player type)
 
 
