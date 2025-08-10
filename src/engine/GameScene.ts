@@ -17,9 +17,9 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
   const room = createRoom({ 
     scene, 
     config: {
-      width: 10,
-      height: 10,
-      depth: 3,
+      width: 20,
+      depth: 10,
+      height: 4,
       position: { x: 0, y: 0, z: 0 },
       lights: [
         { relativePosition: { x: 0, y: 2, z: 0 } },
