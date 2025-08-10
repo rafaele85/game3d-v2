@@ -171,23 +171,95 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     walls.push(backWall);
   }
 
-  const leftWall = MeshBuilder.CreateBox('leftWall', { 
-    width: WALL_THICKNESS, 
-    height: config.height, 
-    depth: config.depth, 
-  }, scene);
-  leftWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
-  leftWall.material = wallMaterial;
-  walls.push(leftWall);
+  if (config.doorways.includes('left')) {
+    const topWallHeight = config.height - DOORWAY_HEIGHT;
+    const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
+    
+    if (topWallHeight > 0) {
+      const leftTopWall = MeshBuilder.CreateBox('leftWall-top', { 
+        width: WALL_THICKNESS, 
+        height: topWallHeight, 
+        depth: config.depth, 
+      }, scene);
+      leftTopWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z);
+      leftTopWall.material = wallMaterial;
+      walls.push(leftTopWall);
+    }
+    
+    if (sideDepth > 0) {
+      const leftFrontWall = MeshBuilder.CreateBox('leftWall-front', { 
+        width: WALL_THICKNESS, 
+        height: DOORWAY_HEIGHT, 
+        depth: sideDepth, 
+      }, scene);
+      leftFrontWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2);
+      leftFrontWall.material = wallMaterial;
+      walls.push(leftFrontWall);
+      
+      const leftBackWall = MeshBuilder.CreateBox('leftWall-back', { 
+        width: WALL_THICKNESS, 
+        height: DOORWAY_HEIGHT, 
+        depth: sideDepth, 
+      }, scene);
+      leftBackWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2);
+      leftBackWall.material = wallMaterial;
+      walls.push(leftBackWall);
+    }
+  } else {
+    const leftWall = MeshBuilder.CreateBox('leftWall', { 
+      width: WALL_THICKNESS, 
+      height: config.height, 
+      depth: config.depth, 
+    }, scene);
+    leftWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
+    leftWall.material = wallMaterial;
+    walls.push(leftWall);
+  }
 
-  const rightWall = MeshBuilder.CreateBox('rightWall', { 
-    width: WALL_THICKNESS, 
-    height: config.height, 
-    depth: config.depth, 
-  }, scene);
-  rightWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
-  rightWall.material = wallMaterial;
-  walls.push(rightWall);
+  if (config.doorways.includes('right')) {
+    const topWallHeight = config.height - DOORWAY_HEIGHT;
+    const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
+    
+    if (topWallHeight > 0) {
+      const rightTopWall = MeshBuilder.CreateBox('rightWall-top', { 
+        width: WALL_THICKNESS, 
+        height: topWallHeight, 
+        depth: config.depth, 
+      }, scene);
+      rightTopWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z);
+      rightTopWall.material = wallMaterial;
+      walls.push(rightTopWall);
+    }
+    
+    if (sideDepth > 0) {
+      const rightFrontWall = MeshBuilder.CreateBox('rightWall-front', { 
+        width: WALL_THICKNESS, 
+        height: DOORWAY_HEIGHT, 
+        depth: sideDepth, 
+      }, scene);
+      rightFrontWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2);
+      rightFrontWall.material = wallMaterial;
+      walls.push(rightFrontWall);
+      
+      const rightBackWall = MeshBuilder.CreateBox('rightWall-back', { 
+        width: WALL_THICKNESS, 
+        height: DOORWAY_HEIGHT, 
+        depth: sideDepth, 
+      }, scene);
+      rightBackWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2);
+      rightBackWall.material = wallMaterial;
+      walls.push(rightBackWall);
+    }
+  } else {
+    const rightWall = MeshBuilder.CreateBox('rightWall', { 
+      width: WALL_THICKNESS, 
+      height: config.height, 
+      depth: config.depth, 
+    }, scene);
+    rightWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
+    rightWall.material = wallMaterial;
+    walls.push(rightWall);
+  }
 
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
 
