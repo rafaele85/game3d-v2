@@ -40,6 +40,13 @@ type RoomMeshes = {
   walls: Mesh[],
 };
 
+export type RoomBounds = {
+  minX: number,
+  maxX: number,
+  minZ: number,
+  maxZ: number,
+};
+
 export type Room = {
   config: RoomConfig,
   position: {
@@ -49,6 +56,7 @@ export type Room = {
   },
   meshes: RoomMeshes,
   lights: HemisphericLight[],
+  bounds: RoomBounds,
 };
 
 type CreateRoomParams = {
@@ -263,7 +271,15 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
 
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
 
+  const effectiveWallThickness = WALL_THICKNESS + WALL_SPACING / 2;
+  const bounds: RoomBounds = {
+    minX: position.x - config.width / 2 + effectiveWallThickness,
+    maxX: position.x + config.width / 2 - effectiveWallThickness,
+    minZ: position.z - config.depth / 2 + effectiveWallThickness,
+    maxZ: position.z + config.depth / 2 - effectiveWallThickness,
+  };
+
   const meshes: RoomMeshes = { floor, ceiling, walls };
   
-  return { config, position, meshes, lights };
+  return { config, position, meshes, lights, bounds };
 };

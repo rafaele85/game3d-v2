@@ -3,7 +3,7 @@ import { createCamera } from './Camera.js';
 import { Level, findRoomByName } from './Level.js';
 import { createInputManager, InputManager } from './InputManager.js';
 import { checkCollision } from './CollisionDetection.js';
-import { Room, WALL_THICKNESS, WALL_SPACING } from './Room.js';
+import { Room } from './Room.js';
 
 type CameraWithCleanup = UniversalCamera & {
   cleanup: () => void,
@@ -124,27 +124,20 @@ type CheckRoomTransitionParams = {
 };
 
 export const checkRoomTransition = ({ player, level }: CheckRoomTransitionParams) => {
-  const effectiveWallThickness = WALL_THICKNESS + WALL_SPACING / 2;
-  const pos = player.position;
+  const { position: pos } = player;
+  const { bounds } = player.currentRoom;
   
-  const isInsideRoom = (room: Room) => {
-    const minX = room.position.x - room.config.width / 2 + effectiveWallThickness;
-    const maxX = room.position.x + room.config.width / 2 - effectiveWallThickness;
-    const minZ = room.position.z - room.config.depth / 2 + effectiveWallThickness;
-    const maxZ = room.position.z + room.config.depth / 2 - effectiveWallThickness;
-    
-    const insideX = pos.x >= minX && pos.x <= maxX;
-    const insideZ = pos.z >= minZ && pos.z <= maxZ;
-    
-    const inside = insideX && insideZ;
-    return inside;
-  };
-  
-  if (isInsideRoom(player.currentRoom)) {
+  // Fast early return: check if player is still inside current room using cached bounds
+  if (pos.x >= bounds.minX && pos.x <= bounds.maxX && pos.z >= bounds.minZ && pos.z <= bounds.maxZ) {
     return;
   }
   
-  const newRoom = level.rooms.find((room) => isInsideRoom(room));
+  // Player is outside current room, check all rooms for transition
+  const newRoom = level.rooms.find((room) => 
+    pos.x >= room.bounds.minX && pos.x <= room.bounds.maxX && 
+    pos.z >= room.bounds.minZ && pos.z <= room.bounds.maxZ,
+  );
+  
   if (newRoom) {
     player.currentRoom = newRoom;
   }
