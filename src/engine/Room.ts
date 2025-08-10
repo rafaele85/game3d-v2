@@ -12,6 +12,7 @@ type LightConfig = {
 };
 
 export type RoomConfig = {
+  name: string;
   width: number;
   depth: number;
   height: number;

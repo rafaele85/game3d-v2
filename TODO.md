@@ -42,7 +42,7 @@
 - [ ] Define Level type to manage multiple rooms
 - [ ] Update Room type to support multiple lights (array of lights)
 - [ ] Add relative positioning system: coordinates relative to room floor center
-- [ ] Update Player positioning to be relative to room floor top face center
+- [x] Update Player positioning to be relative to room floor top face center
 - [ ] Update Light positioning to be relative to room floor top face center
 - [ ] Create test level with 2 connected rooms and multiple lights
 - [ ] Test: Multiple rooms render correctly with proper lighting and player positioning

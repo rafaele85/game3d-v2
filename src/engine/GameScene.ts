@@ -5,6 +5,7 @@ import { createPlayer, Player } from './Player.js';
 const LEVEL_CONFIG: LevelConfig = {
   rooms: [
     {
+      name: 'main-hall',
       width: 20,
       depth: 10,
       height: 4,
@@ -15,6 +16,7 @@ const LEVEL_CONFIG: LevelConfig = {
       ],
     },
   ],
+  playerStartingRoom: 'main-hall',
 };
 
 type GameSceneState = {
@@ -37,8 +39,9 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
     canvas, 
     scene, 
     config: {
-      position: { x: 0, y: 2, z: 0 },
+      startingPlayerRoom: level.config.playerStartingRoom,
     },
+    level,
   });
 
   const resizeHandler = (): void => {

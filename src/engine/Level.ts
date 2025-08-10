@@ -3,6 +3,7 @@ import { createRoom, Room, RoomConfig } from './Room.js';
 
 export type LevelConfig = {
   rooms: RoomConfig[];
+  playerStartingRoom: string;
 };
 
 export type Level = {
@@ -24,4 +25,8 @@ export const createLevel = ({ scene, config }: CreateLevelParams): Level => {
   });
   
   return { config, rooms };
+};
+
+export const findRoomByName = (level: Level, roomName: string): Room | undefined => {
+  return level.rooms.find((room) => room.config.name === roomName);
 };

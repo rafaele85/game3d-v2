@@ -7,7 +7,7 @@ The game follows a clear separation between **configuration data** and **runtime
 ### Configuration Types (Data/Blueprints)
 These are JSON-serializable data structures that describe how to build game objects:
 
-- `LevelConfig` - Describes a complete level layout (array of rooms)
+- `LevelConfig` - Describes a complete level layout (array of rooms) and includes `playerStartingRoom` to indicate where the player spawns
 - `RoomConfig` - Describes a single room (room dimensions, room relative position, lights, doors, and sceneObjects)  
 - `DoorConfig` - Describes a door connecting two adjacent rooms (
 - `SceneObjectConfig` - Describes a scene object (type, position, and properties)
