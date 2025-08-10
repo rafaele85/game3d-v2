@@ -14,7 +14,11 @@ const LEVEL_CONFIG: LevelConfig = {
         { relativeDirection: { x: 0, y: 2, z: 0 } },
         { relativeDirection: { x: -3, y: 2, z: -3 } },
       ],
-      wallColor: { r: 0, g: 0, b: 1 },
+      textureConfig: {
+        wallTexture: '/textures/wall1.png',
+        floorTexture: '/textures/floor1.png',
+        ceilingTexture: '/textures/floor1.png',
+      },
       doorways: ['right', 'left', 'front', 'back'],
     },
     {
@@ -26,7 +30,11 @@ const LEVEL_CONFIG: LevelConfig = {
       lights: [
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
-      wallColor: { r: 1, g: 0, b: 0 },
+      textureConfig: {
+        wallTexture: '/textures/wall2.png',
+        floorTexture: '/textures/floor1.png',
+        ceilingTexture: '/textures/floor1.png',
+      },
       doorways: ['left'],
     },
     {
@@ -38,7 +46,11 @@ const LEVEL_CONFIG: LevelConfig = {
       lights: [
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
-      wallColor: { r: 1, g: 1, b: 0 },
+      textureConfig: {
+        wallTexture: '/textures/wall3.png',
+        floorTexture: '/textures/floor1.png',
+        ceilingTexture: '/textures/floor1.png',
+      },
       doorways: ['right'],
     },
     {
@@ -50,7 +62,11 @@ const LEVEL_CONFIG: LevelConfig = {
       lights: [
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
-      wallColor: { r: 0, g: 1, b: 0 },
+      textureConfig: {
+        wallTexture: '/textures/wall4.png',
+        floorTexture: '/textures/floor1.png',
+        ceilingTexture: '/textures/floor1.png',
+      },
       doorways: ['back'],
     },
     {
@@ -62,7 +78,11 @@ const LEVEL_CONFIG: LevelConfig = {
       lights: [
         { relativeDirection: { x: 0, y: 1, z: 0 } },
       ],
-      wallColor: { r: 0.6, g: 0.3, b: 0 },
+      textureConfig: {
+        wallTexture: '/textures/wall5.png',
+        floorTexture: '/textures/floor1.png',
+        ceilingTexture: '/textures/floor1.png',
+      },
       doorways: ['front'],
     },
   ],

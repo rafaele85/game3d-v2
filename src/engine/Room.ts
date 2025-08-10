@@ -1,11 +1,11 @@
-import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, Color3 } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3 } from '@babylonjs/core';
 import { createLights } from './Light.js';
+import { TextureConfig, createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
 
 export const WALL_THICKNESS = 0.01;
 export const WALL_SPACING = 0.09;
 export const DOORWAY_WIDTH = 2;
 export const DOORWAY_HEIGHT = 2.5;
-export const DOORWAY_PANEL_GRAY = 0.5;
 
 type LightConfig = {
   relativeDirection: {
@@ -27,11 +27,7 @@ export type RoomConfig = {
   height: number,
   positionRelative: RelativePosition,
   lights: LightConfig[],
-  wallColor: {
-    r: number,
-    g: number,
-    b: number,
-  },
+  textureConfig: TextureConfig,
   doorways: ('front' | 'back' | 'left' | 'right')[],
 };
 
@@ -78,6 +74,8 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     depth: config.depth, 
   }, scene);
   floor.position = new Vector3(position.x, position.y - WALL_THICKNESS / 2, position.z);
+  const floorMaterial = createTexturedMaterial({ scene, name: `${config.name}-floor`, textureConfig: config.textureConfig, surfaceType: 'floor' });
+  floor.material = floorMaterial;
 
   const ceiling = MeshBuilder.CreateBox('ceiling', { 
     width: config.width, 
@@ -85,15 +83,15 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     depth: config.depth, 
   }, scene);
   ceiling.position = new Vector3(position.x, position.y + config.height - WALL_THICKNESS / 2, position.z);
-
-  const wallMaterial = new StandardMaterial(`${config.name}-walls`, scene);
-  wallMaterial.diffuseColor = new Color3(config.wallColor.r, config.wallColor.g, config.wallColor.b);
+  const ceilingMaterial = createTexturedMaterial({ scene, name: `${config.name}-ceiling`, textureConfig: config.textureConfig, surfaceType: 'ceiling' });
+  ceiling.material = ceilingMaterial;
 
   const walls: Mesh[] = [];
   const doorwayPanels: Mesh[] = [];
   
-  const grayMaterial = new StandardMaterial(`${config.name}-doorways`, scene);
-  grayMaterial.diffuseColor = new Color3(DOORWAY_PANEL_GRAY, DOORWAY_PANEL_GRAY, DOORWAY_PANEL_GRAY);
+  const grayMaterial = createGrayMaterial(scene, `${config.name}-doorways`);
+  
+  const wallMaterial = createTexturedMaterial({ scene, name: `${config.name}-walls-temp`, textureConfig: config.textureConfig, surfaceType: 'wall' });
   
   if (config.doorways.includes('front')) {
     const topWallHeight = config.height - DOORWAY_HEIGHT;
@@ -106,7 +104,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: WALL_THICKNESS, 
       }, scene);
       frontTopWall.position = new Vector3(position.x, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2);
-      frontTopWall.material = wallMaterial;
+      const frontTopMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-front-top`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      frontTopWall.material = frontTopMaterial;
       walls.push(frontTopWall);
     }
     
@@ -117,7 +121,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: WALL_THICKNESS, 
       }, scene);
       frontLeftWall.position = new Vector3(position.x - config.width / 2 + sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2);
-      frontLeftWall.material = wallMaterial;
+      const frontLeftMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-front-left`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      frontLeftWall.material = frontLeftMaterial;
       walls.push(frontLeftWall);
       
       const frontRightWall = MeshBuilder.CreateBox('frontWall-right', { 
@@ -126,7 +136,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: WALL_THICKNESS, 
       }, scene);
       frontRightWall.position = new Vector3(position.x + config.width / 2 - sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2);
-      frontRightWall.material = wallMaterial;
+      const frontRightMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-front-right`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      frontRightWall.material = frontRightMaterial;
       walls.push(frontRightWall);
     }
     
@@ -172,7 +188,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       depth: WALL_THICKNESS, 
     }, scene);
     frontWall.position = new Vector3(position.x, position.y + config.height / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2);
-    frontWall.material = wallMaterial;
+    const frontWallMaterial = createTexturedMaterial({ 
+      scene, 
+      name: `${config.name}-front`, 
+      textureConfig: config.textureConfig, 
+      surfaceType: 'wall',
+    });
+    frontWall.material = frontWallMaterial;
     walls.push(frontWall);
   }
 
@@ -253,7 +275,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       depth: WALL_THICKNESS, 
     }, scene);
     backWall.position = new Vector3(position.x, position.y + config.height / 2, position.z - config.depth / 2 + WALL_THICKNESS / 2);
-    backWall.material = wallMaterial;
+    const backWallMaterial = createTexturedMaterial({ 
+      scene, 
+      name: `${config.name}-back`, 
+      textureConfig: config.textureConfig, 
+      surfaceType: 'wall',
+    });
+    backWall.material = backWallMaterial;
     walls.push(backWall);
   }
 
@@ -268,7 +296,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: config.depth, 
       }, scene);
       leftTopWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z);
-      leftTopWall.material = wallMaterial;
+      const leftTopMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-left-top`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      leftTopWall.material = leftTopMaterial;
       walls.push(leftTopWall);
     }
     
@@ -279,7 +313,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: sideDepth, 
       }, scene);
       leftFrontWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2);
-      leftFrontWall.material = wallMaterial;
+      const leftFrontMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-left-front`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      leftFrontWall.material = leftFrontMaterial;
       walls.push(leftFrontWall);
       
       const leftBackWall = MeshBuilder.CreateBox('leftWall-back', { 
@@ -288,7 +328,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: sideDepth, 
       }, scene);
       leftBackWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2);
-      leftBackWall.material = wallMaterial;
+      const leftBackMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-left-back`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      leftBackWall.material = leftBackMaterial;
       walls.push(leftBackWall);
     }
     
@@ -334,7 +380,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       depth: config.depth, 
     }, scene);
     leftWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
-    leftWall.material = wallMaterial;
+    const leftWallMaterial = createTexturedMaterial({ 
+      scene, 
+      name: `${config.name}-left`, 
+      textureConfig: config.textureConfig, 
+      surfaceType: 'wall',
+    });
+    leftWall.material = leftWallMaterial;
     walls.push(leftWall);
   }
 
@@ -349,7 +401,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: config.depth, 
       }, scene);
       rightTopWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z);
-      rightTopWall.material = wallMaterial;
+      const rightTopMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-right-top`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      rightTopWall.material = rightTopMaterial;
       walls.push(rightTopWall);
     }
     
@@ -360,7 +418,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: sideDepth, 
       }, scene);
       rightFrontWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2);
-      rightFrontWall.material = wallMaterial;
+      const rightFrontMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-right-front`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      rightFrontWall.material = rightFrontMaterial;
       walls.push(rightFrontWall);
       
       const rightBackWall = MeshBuilder.CreateBox('rightWall-back', { 
@@ -369,7 +433,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
         depth: sideDepth, 
       }, scene);
       rightBackWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2);
-      rightBackWall.material = wallMaterial;
+      const rightBackMaterial = createTexturedMaterial({ 
+        scene, 
+        name: `${config.name}-right-back`, 
+        textureConfig: config.textureConfig, 
+        surfaceType: 'wall',
+      });
+      rightBackWall.material = rightBackMaterial;
       walls.push(rightBackWall);
     }
     
@@ -415,7 +485,13 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       depth: config.depth, 
     }, scene);
     rightWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
-    rightWall.material = wallMaterial;
+    const rightWallMaterial = createTexturedMaterial({ 
+      scene, 
+      name: `${config.name}-right`, 
+      textureConfig: config.textureConfig, 
+      surfaceType: 'wall',
+    });
+    rightWall.material = rightWallMaterial;
     walls.push(rightWall);
   }
 
