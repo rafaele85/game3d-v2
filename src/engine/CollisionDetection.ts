@@ -4,15 +4,15 @@ import { WALL_THICKNESS } from './Room.js';
 const PLAYER_RADIUS = 0.25;
 
 export type CollisionResult = {
-  canMove: boolean;
-  correctedPosition: Vector3;
+  canMove: boolean,
+  correctedPosition: Vector3,
 };
 
 type CheckCollisionParams = {
-  newPosition: Vector3;
-  roomPosition: { x: number; y: number; z: number };
-  roomWidth: number;
-  roomDepth: number;
+  newPosition: Vector3,
+  roomPosition: { x: number, y: number, z: number },
+  roomWidth: number,
+  roomDepth: number,
 };
 
 export const checkCollision = ({ newPosition, roomPosition, roomWidth, roomDepth }: CheckCollisionParams): CollisionResult => {

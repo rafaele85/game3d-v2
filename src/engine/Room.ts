@@ -5,56 +5,56 @@ export const WALL_THICKNESS = 0.1;
 
 type LightConfig = {
   relativeDirection: {
-    x: number;
-    y: number;
-    z: number;
-  };
+    x: number,
+    y: number,
+    z: number,
+  },
 };
 
 type RelativePosition = {
-  previousRoom: string;
-  direction: 'front' | 'back' | 'left' | 'right';
+  previousRoom: string,
+  direction: 'front' | 'back' | 'left' | 'right',
 };
 
 export type RoomConfig = {
-  name: string;
-  width: number;
-  depth: number;
-  height: number;
-  positionRelative: RelativePosition;
-  lights: LightConfig[];
+  name: string,
+  width: number,
+  depth: number,
+  height: number,
+  positionRelative: RelativePosition,
+  lights: LightConfig[],
   wallColor: {
-    r: number;
-    g: number;
-    b: number;
-  };
+    r: number,
+    g: number,
+    b: number,
+  },
 };
 
 type RoomMeshes = {
-  floor: Mesh;
-  ceiling: Mesh;
-  walls: Mesh[];
+  floor: Mesh,
+  ceiling: Mesh,
+  walls: Mesh[],
 };
 
 export type Room = {
-  config: RoomConfig;
+  config: RoomConfig,
   position: {
-    x: number;
-    y: number;
-    z: number;
-  };
-  meshes: RoomMeshes;
-  lights: HemisphericLight[];
+    x: number,
+    y: number,
+    z: number,
+  },
+  meshes: RoomMeshes,
+  lights: HemisphericLight[],
 };
 
 type CreateRoomParams = {
-  scene: Scene;
-  config: RoomConfig;
+  scene: Scene,
+  config: RoomConfig,
   position: {
-    x: number;
-    y: number;
-    z: number;
-  };
+    x: number,
+    y: number,
+    z: number,
+  },
 };
 
 export const createRoom = ({ scene, config, position }: CreateRoomParams) => {

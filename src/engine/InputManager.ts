@@ -1,13 +1,13 @@
 export type InputState = {
-  forward: boolean;
-  backward: boolean;
-  left: boolean;
-  right: boolean;
+  forward: boolean,
+  backward: boolean,
+  left: boolean,
+  right: boolean,
 };
 
 export type InputManager = {
-  state: InputState;
-  cleanup: () => void;
+  state: InputState,
+  cleanup: () => void,
 };
 
 export const createInputManager = (): InputManager => {

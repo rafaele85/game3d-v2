@@ -4,16 +4,16 @@ const LIGHT_INTENSITY = 0.4;
 
 export type LightConfig = {
   relativeDirection: {
-    x: number;
-    y: number;
-    z: number;
-  };
+    x: number,
+    y: number,
+    z: number,
+  },
 };
 
 type CreateHemisphericLightParams = {
-  scene: Scene;
-  name: string;
-  direction: Vector3;
+  scene: Scene,
+  name: string,
+  direction: Vector3,
 };
 
 export const createHemisphericLight = ({ scene, name, direction }: CreateHemisphericLightParams) => {
@@ -23,13 +23,13 @@ export const createHemisphericLight = ({ scene, name, direction }: CreateHemisph
 };
 
 type CreateLightsParams = {
-  scene: Scene;
-  lightConfigs: LightConfig[];
+  scene: Scene,
+  lightConfigs: LightConfig[],
   roomPosition: {
-    x: number;
-    y: number;
-    z: number;
-  };
+    x: number,
+    y: number,
+    z: number,
+  },
 };
 
 export const createLights = ({ scene, lightConfigs, roomPosition }: CreateLightsParams) => {

@@ -65,12 +65,12 @@ const LEVEL_CONFIG: LevelConfig = {
 };
 
 type GameSceneState = {
-  engine: Engine;
-  scene: Scene;
-  level: Level;
-  player: Player;
-  resizeHandler: () => void;
-  lastFrameTime: number;
+  engine: Engine,
+  scene: Scene,
+  level: Level,
+  player: Player,
+  resizeHandler: () => void,
+  lastFrameTime: number,
 };
 
 export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {

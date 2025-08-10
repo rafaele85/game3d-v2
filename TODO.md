@@ -73,7 +73,19 @@
 - [x] Add TODO comment to update currentRoom when player moves between rooms
 - [x] Test: Collision detection still works with currentRoom
 
+## Iteration 8: Relative Room Positioning ✅
+**Goal**: Implement relative room positioning system with wall overlapping
+
+- [x] Add RelativePosition type with previousRoom and direction fields
+- [x] Update RoomConfig to require positionRelative, remove position field
+- [x] Move position from config to Room runtime instance
+- [x] Implement calculateAbsolutePosition with mathematical wall overlapping rules
+- [x] Add 4 adjacent rooms with different colors (right=red, left=yellow, front=green, back=brown)
+- [x] Starting room uses positionRelative: { previousRoom: 'none', direction: 'front' }
+- [x] Test: All rooms positioned correctly with perfect wall adjacency
+
 ## Future Iterations (V1)
+- Create single shared walls between adjacent rooms instead of two overlapping walls
 - Update player.currentRoom when player moves from room to room
 - Texture loading and application
 - Door system and room connections

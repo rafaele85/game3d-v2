@@ -2,21 +2,21 @@ import { Scene } from '@babylonjs/core';
 import { createRoom, Room, RoomConfig } from './Room.js';
 
 export type LevelConfig = {
-  rooms: RoomConfig[];
-  playerStartingRoom: string;
+  rooms: RoomConfig[],
+  playerStartingRoom: string,
 };
 
 export type Level = {
-  config: LevelConfig;
-  rooms: Room[];
+  config: LevelConfig,
+  rooms: Room[],
 };
 
 type CreateLevelParams = {
-  scene: Scene;
-  config: LevelConfig;
+  scene: Scene,
+  config: LevelConfig,
 };
 
-const calculateAbsolutePosition = (roomConfig: RoomConfig, roomsMap: Map<string, RoomConfig>): { x: number; y: number; z: number } => {
+const calculateAbsolutePosition = (roomConfig: RoomConfig, roomsMap: Map<string, RoomConfig>): { x: number, y: number, z: number } => {
   const { previousRoom, direction } = roomConfig.positionRelative;
   
   if (previousRoom === 'none') {
@@ -28,7 +28,7 @@ const calculateAbsolutePosition = (roomConfig: RoomConfig, roomsMap: Map<string,
     throw new Error(`Previous room ${previousRoom} not found for room ${roomConfig.name}`);
   }
   
-  const anchorPosition: { x: number; y: number; z: number } = calculateAbsolutePosition(anchorRoom, roomsMap);
+  const anchorPosition: { x: number, y: number, z: number } = calculateAbsolutePosition(anchorRoom, roomsMap);
   
   let newX: number = anchorPosition.x;
   let newZ: number = anchorPosition.z;

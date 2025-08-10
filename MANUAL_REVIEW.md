@@ -1,6 +1,6 @@
-# Coding Style Guidelines
+# Manual Code Review Guidelines
 
-The following coding style rules are **NOT automatically enforced** by ESLint or TypeScript compiler and must be checked during code review:
+The following coding style rules are **NOT automatically enforced** by ESLint or TypeScript and must be manually verified during code review:
 
 ### No Explicit Return Types
 **Rule**: Let TypeScript infer return types automatically
@@ -24,4 +24,8 @@ The following coding style rules are **NOT automatically enforced** by ESLint or
 - ✅ `const newPosition = { x: pos.x + 1, y: pos.y + 1 }; return newPosition;`
 
 **Rationale**: Makes debugging easier and promotes clear variable naming.
+
+---
+
+**Note**: Automatically enforced coding rules (function parameters, type vs interface, comma delimiters, magic numbers, TODO comments, etc.) are configured in `.eslintrc.json` and do not need manual review.
 

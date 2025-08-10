@@ -6,36 +6,36 @@ import { checkCollision } from './CollisionDetection.js';
 import { Room } from './Room.js';
 
 type CameraWithCleanup = UniversalCamera & {
-  cleanup: () => void;
+  cleanup: () => void,
 };
 
 export type PlayerConfig = {
-  startingPlayerRoom: string;
+  startingPlayerRoom: string,
 };
 
 export type Player = {
-  config: PlayerConfig;
-  camera: CameraWithCleanup;
-  position: Vector3;
-  inputManager: InputManager;
-  currentRoom: Room;
-  update: (deltaTime: number) => void;
-  cleanup: () => void;
+  config: PlayerConfig,
+  camera: CameraWithCleanup,
+  position: Vector3,
+  inputManager: InputManager,
+  currentRoom: Room,
+  update: (deltaTime: number) => void,
+  cleanup: () => void,
 };
 
 type CreatePlayerParams = {
-  canvas: HTMLCanvasElement;
-  scene: Scene;
-  config: PlayerConfig;
-  level: Level;
+  canvas: HTMLCanvasElement,
+  scene: Scene,
+  config: PlayerConfig,
+  level: Level,
 };
 
 const PLAYER_HEIGHT_ABOVE_FLOOR = 2;
 const MOVEMENT_SPEED = 5;
 
 type UpdatePlayerParams = {
-  player: Player;
-  deltaTime: number;
+  player: Player,
+  deltaTime: number,
 };
 
 export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {

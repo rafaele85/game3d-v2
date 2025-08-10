@@ -15,7 +15,7 @@ At the end of each iteration, automatically perform these steps without asking f
 
 ### Pre-Completion Checks (Auto-run):
 - [ ] Run `npm run check-all` to verify no TypeScript errors, linting issues, or unused code (NEVER run `npx tsc --noEmit` or `npm run lint` separately - always use check-all)
-- [ ] Check all modified .ts files against CODING_STYLE.md manual rules (no explicit return types, no default parameters, no expressions in return)
+- [ ] Check all modified .ts files against MANUAL_REVIEW.md rules (no explicit return types, no default parameters, no expressions in return)
 - [ ] Provide user with `npm run dev` command to start dev server
 - [ ] Give clear validation steps to verify the iteration goal is achieved
 
@@ -33,7 +33,7 @@ At the end of each iteration, automatically perform these steps without asking f
 - Avoid using classes; prefer modules and arrow functions over classes and methods
 
 ## Code Style Guidelines
-See CODING_STYLE.md for detailed coding standards. Key rules are automatically enforced by ESLint/TypeScript.
+Most coding standards are automatically enforced by ESLint/TypeScript (see .eslintrc.json). Additional manual review rules that cannot be automatically enforced are documented in MANUAL_REVIEW.md.
 
 ## Planned Directory Structure
 - /src/engine/ (core game engine components)
@@ -56,8 +56,8 @@ See CODING_STYLE.md for detailed coding standards. Key rules are automatically e
 - Updated updatePlayer to use player.currentRoom.config instead of separate roomConfig parameter  
 - Simplified updatePlayer function signature by removing roomConfig parameter
 - Enhanced ESLint rules: added no-warning-comments to prevent TODO comments in code
-- Created CODING_STYLE.md with manual code review rules not enforced by tooling
-- All code now complies with CODING_STYLE.md (no explicit return types, no expressions in return)
+- Created MANUAL_REVIEW.md with manual code review rules not enforced by tooling
+- All code now complies with MANUAL_REVIEW.md (no explicit return types, no expressions in return)
 
 Next: **Iteration 8** - TBD
 

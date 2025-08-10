@@ -51,6 +51,64 @@ JSON Config File > LevelConfig > Level.loadFromConfig() > Level Instance
 4. **Testing** - Configurations can be easily tested and validated
 5. **Level Editor** - Future level editors can work with config data directly
 
+## Relative Room Positioning System
+
+### Overview
+Rooms are positioned relative to other rooms using the `positionRelative` field, which ensures perfect wall adjacency and eliminates the need for absolute coordinates in configuration data.
+
+### RelativePosition Configuration
+
+**Starting Room:**
+```typescript
+positionRelative: { previousRoom: 'none', direction: 'front' }
+```
+- `previousRoom: 'none'` indicates this is the origin room
+- Gets positioned at absolute coordinates (0, 0, 0)
+- Direction field is ignored for starting rooms
+
+**Other Rooms:**
+```typescript
+positionRelative: { previousRoom: 'main-hall', direction: 'right' }
+```
+- `previousRoom`: Name of the anchor room to position relative to
+- `direction`: Which wall of the anchor room this room should be adjacent to
+
+### Direction Field Mapping
+- `'right'` = +X direction (toward higher X values)
+- `'left'` = -X direction (toward lower X values)
+- `'front'` = +Z direction (toward higher Z values)
+- `'back'` = -Z direction (toward lower Z values)
+
+### Wall Adjacency Rules
+
+Adjacent rooms follow precise mathematical rules to ensure perfect wall overlapping:
+
+**General Rule (All Directions):**
+- Distance between room centers = sum of their half-dimensions in the direction of adjacency
+
+**Direction-Specific Wall Coordinate Rules:**
+
+**RIGHT Direction** (X-axis, width dimensions):
+- Anchor room's right wall inner face = New room's left wall outer face (same X)
+- Anchor room's right wall outer face = New room's left wall inner face (same X)
+
+**LEFT Direction** (X-axis, width dimensions):
+- Anchor room's left wall inner face = New room's right wall outer face (same X)
+- Anchor room's left wall outer face = New room's right wall inner face (same X)
+
+**FRONT Direction** (Z-axis, depth dimensions):
+- Anchor room's front wall inner face = New room's back wall outer face (same Z)
+- Anchor room's front wall outer face = New room's back wall inner face (same Z)
+
+**BACK Direction** (Z-axis, depth dimensions):
+- Anchor room's back wall inner face = New room's front wall outer face (same Z)
+- Anchor room's back wall outer face = New room's front wall inner face (same Z)
+
+### Wall Overlapping Implementation
+Currently, adjacent rooms create two overlapping walls that share the same WALL_THICKNESS space. The walls perfectly overlap with their inner and outer faces at the exact same coordinates, creating seamless adjacency.
+
+**Note**: Future optimization will replace overlapping walls with single shared walls between adjacent rooms.
+
 ## Current Implementation Status
 
 

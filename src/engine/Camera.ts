@@ -6,9 +6,9 @@ const MAX_PITCH = Math.PI / 2;
 const CAMERA_NEAR_PLANE = 0.2;
 
 type CreateCameraParams = {
-  canvas: HTMLCanvasElement;
-  scene: Scene;
-  position: Vector3;
+  canvas: HTMLCanvasElement,
+  scene: Scene,
+  position: Vector3,
 };
 
 export const clampPitchCamera = (camera: UniversalCamera, maxPitch: number): void => {
@@ -21,7 +21,7 @@ export const clampPitchCamera = (camera: UniversalCamera, maxPitch: number): voi
 };
 
 type CameraWithCleanup = UniversalCamera & {
-  cleanup: () => void;
+  cleanup: () => void,
 };
 
 export const createCamera = ({ canvas, scene, position }: CreateCameraParams): CameraWithCleanup => {

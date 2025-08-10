@@ -176,3 +176,5 @@ Max number of function arguments: 2. If there are more than 2 arguments, wrap th
 
 No TODO comments in code. All TODOs should go into TODO.md file
 
+use commas and not semicolons as field separator in type definitions
+
