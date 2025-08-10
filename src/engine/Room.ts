@@ -1,7 +1,15 @@
 import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3 } from '@babylonjs/core';
-import { createHemisphericLight } from './Light.js';
+import { createLights } from './Light.js';
 
 const WALL_THICKNESS = 0.1;
+
+type LightConfig = {
+  relativePosition: {
+    x: number;
+    y: number;
+    z: number;
+  };
+};
 
 export type RoomConfig = {
   width: number;
@@ -12,6 +20,7 @@ export type RoomConfig = {
     y: number;
     z: number;
   };
+  lights: LightConfig[];
 };
 
 type RoomMeshes = {
@@ -23,7 +32,7 @@ type RoomMeshes = {
 export type Room = {
   config: RoomConfig;
   meshes: RoomMeshes;
-  light: HemisphericLight;
+  lights: HemisphericLight[];
 };
 
 type CreateRoomParams = {
@@ -80,9 +89,9 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
   rightWall.position = new Vector3(config.position.x + config.width / 2 - WALL_THICKNESS / 2, config.position.y + config.depth / 2, config.position.z);
   walls.push(rightWall);
 
-  const light = createHemisphericLight({ scene, name: 'roomLight' });
+  const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: config.position });
 
   const meshes: RoomMeshes = { floor, ceiling, walls };
   
-  return { config, meshes, light };
+  return { config, meshes, lights };
 };

@@ -16,3 +16,36 @@ export const createHemisphericLight = ({ scene, name }: CreateHemisphericLightPa
   
   return light;
 };
+
+type LightConfig = {
+  relativePosition: {
+    x: number;
+    y: number;
+    z: number;
+  };
+};
+
+type CreateLightsParams = {
+  scene: Scene;
+  lightConfigs: LightConfig[];
+  roomPosition: {
+    x: number;
+    y: number;
+    z: number;
+  };
+};
+
+export const createLights = ({ scene, lightConfigs, roomPosition }: CreateLightsParams) => {
+  const lights: HemisphericLight[] = [];
+  lightConfigs.forEach((lightConfig) => {
+    const lightName = `light_${crypto.randomUUID()}`;
+    const light = createHemisphericLight({ scene, name: lightName });
+    light.setDirectionToTarget(new Vector3(
+      roomPosition.x + lightConfig.relativePosition.x,
+      roomPosition.y + lightConfig.relativePosition.y,
+      roomPosition.z + lightConfig.relativePosition.z,
+    ));
+    lights.push(light);
+  });
+  return lights;
+};

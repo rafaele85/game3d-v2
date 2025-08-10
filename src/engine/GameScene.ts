@@ -21,6 +21,10 @@ export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
       height: 10,
       depth: 3,
       position: { x: 0, y: 0, z: 0 },
+      lights: [
+        { relativePosition: { x: 0, y: 2, z: 0 } },
+        { relativePosition: { x: -3, y: 2, z: -3 } },
+      ],
     },
   });
   const player = createPlayer({ 
