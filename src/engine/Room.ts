@@ -1,4 +1,4 @@
-import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3 } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, Color3 } from '@babylonjs/core';
 import { createLights } from './Light.js';
 
 const WALL_THICKNESS = 0.1;
@@ -22,6 +22,11 @@ export type RoomConfig = {
     z: number;
   };
   lights: LightConfig[];
+  wallColor: {
+    r: number;
+    g: number;
+    b: number;
+  };
 };
 
 type RoomMeshes = {
@@ -56,6 +61,9 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
   }, scene);
   ceiling.position = new Vector3(config.position.x, config.position.y + config.height - WALL_THICKNESS / 2, config.position.z);
 
+  const wallMaterial = new StandardMaterial(`${config.name}-walls`, scene);
+  wallMaterial.diffuseColor = new Color3(config.wallColor.r, config.wallColor.g, config.wallColor.b);
+
   const walls: Mesh[] = [];
   
   const frontWall = MeshBuilder.CreateBox('frontWall', { 
@@ -64,6 +72,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     depth: WALL_THICKNESS, 
   }, scene);
   frontWall.position = new Vector3(config.position.x, config.position.y + config.height / 2, config.position.z + config.depth / 2 - WALL_THICKNESS / 2);
+  frontWall.material = wallMaterial;
   walls.push(frontWall);
 
   const backWall = MeshBuilder.CreateBox('backWall', { 
@@ -72,6 +81,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     depth: WALL_THICKNESS, 
   }, scene);
   backWall.position = new Vector3(config.position.x, config.position.y + config.height / 2, config.position.z - config.depth / 2 + WALL_THICKNESS / 2);
+  backWall.material = wallMaterial;
   walls.push(backWall);
 
   const leftWall = MeshBuilder.CreateBox('leftWall', { 
@@ -80,6 +90,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     depth: config.depth, 
   }, scene);
   leftWall.position = new Vector3(config.position.x - config.width / 2 + WALL_THICKNESS / 2, config.position.y + config.height / 2, config.position.z);
+  leftWall.material = wallMaterial;
   walls.push(leftWall);
 
   const rightWall = MeshBuilder.CreateBox('rightWall', { 
@@ -88,6 +99,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     depth: config.depth, 
   }, scene);
   rightWall.position = new Vector3(config.position.x + config.width / 2 - WALL_THICKNESS / 2, config.position.y + config.height / 2, config.position.z);
+  rightWall.material = wallMaterial;
   walls.push(rightWall);
 
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: config.position });

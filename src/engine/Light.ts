@@ -1,6 +1,6 @@
 import { HemisphericLight, Scene, Vector3 } from '@babylonjs/core';
 
-const LIGHT_INTENSITY = 0.7;
+const LIGHT_INTENSITY = 0.4;
 
 export type LightConfig = {
   relativeDirection: {

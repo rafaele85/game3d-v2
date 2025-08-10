@@ -53,14 +53,15 @@ At the end of each iteration, automatically perform these steps without asking f
 - **V3**: Add combat system with shotgun, health, and death mechanics
 
 ## Current Status
-**Iteration 1 Completed** ✅ (Enhanced Project Setup)
-- Set up TypeScript project with Vite build system
-- Configured comprehensive ESLint rules (68 rules) with TypeScript integration
-- Added circular dependency detection with madge
-- Enhanced TypeScript compiler with all strict checking options
-- Created "Hello World" demo that displays in browser
-- All checks pass: TypeScript compilation, linting, unused code detection, circular dependencies
+**Iteration 4 Completed** ✅ (Multi-Room and Multi-Light System)
+- Level type manages multiple rooms with LevelConfig
+- Room type supports multiple lights per room with relative positioning
+- Player positioning relative to room floor center 
+- Light positioning relative to room floor center
+- Test level with 2 rooms: main-hall (20x10x4m, blue walls) and side-room (8x8x3m, red walls)
+- Multiple lights per room (main-hall: 2 lights, side-room: 3 lights)
+- All rooms render correctly with proper lighting and player positioning
 
-Next: **Iteration 2** - Basic 3D Scene Setup with Babylon.js
+Next: **Iteration 5** - WASD Movement (keyboard input and basic movement)
 
 

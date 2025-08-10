@@ -36,16 +36,33 @@
 - [x] Eliminate all default/fallback parameter values
 - [x] Move light creation logic to Light.ts with object parameters
 
-## Iteration 4: Multi-Room and Multi-Light System
+## Iteration 4: Multi-Room and Multi-Light System ✅
 **Goal**: Support multiple rooms and multiple lights per room with relative positioning
 
-- [ ] Define Level type to manage multiple rooms
-- [ ] Update Room type to support multiple lights (array of lights)
-- [ ] Add relative positioning system: coordinates relative to room floor center
+- [x] Define Level type to manage multiple rooms
+- [x] Update Room type to support multiple lights (array of lights)
+- [x] Add relative positioning system: coordinates relative to room floor center
 - [x] Update Player positioning to be relative to room floor top face center
-- [ ] Update Light positioning to be relative to room floor top face center
-- [ ] Create test level with 2 connected rooms and multiple lights
-- [ ] Test: Multiple rooms render correctly with proper lighting and player positioning
+- [x] Update Light positioning to be relative to room floor top face center
+- [x] Create test level with 2 connected rooms and multiple lights
+- [x] Test: Multiple rooms render correctly with proper lighting and player positioning
+
+## Iteration 5: WASD Movement ⏳
+**Goal**: Add basic WASD keyboard movement for first-person navigation
+
+- [ ] Add keyboard input handling for WASD keys
+- [ ] Implement forward/backward movement (W/S) relative to camera direction
+- [ ] Implement left/right strafing movement (A/D)
+- [ ] Add movement speed constant
+- [ ] Test: Player can move around rooms using WASD keys
+
+## Iteration 6: Collision Detection
+**Goal**: Add collision detection to prevent walking through walls
+
+- [ ] Add collision detection with room walls
+- [ ] Prevent player from moving outside room boundaries
+- [ ] Add smooth collision response
+- [ ] Test: Player cannot walk through walls
 
 ## Future Iterations (V1)
 - Texture loading and application
