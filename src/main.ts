@@ -1,27 +1,14 @@
-const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
+import { createGameScene, runGameLoop, destroyScene } from './engine/GameScene.js';
 
-if (!canvas) {
+const canvas = document.getElementById('gameCanvas');
+
+if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
   throw new Error('Canvas element not found');
 }
 
-const showHelloWorld = (): void => {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('2D context not available');
-  }
+const gameState = createGameScene(canvas);
+runGameLoop(gameState);
 
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = '#00ff00';
-  ctx.font = '48px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Hello World', canvas.width / 2, canvas.height / 2);
-};
-
-window.addEventListener('resize', showHelloWorld);
-showHelloWorld();
+window.addEventListener('beforeunload', () => {
+  destroyScene(gameState);
+});

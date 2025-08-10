@@ -164,4 +164,4 @@ prefer-spread: Encourages spread syntax over .apply()
 
 prefer-template: Requires template literals over string concatenation
 
-
+No magic numbers (exceptions: 0, 1, -1)
