@@ -3,7 +3,7 @@ import { createCamera } from './Camera.js';
 import { Level, findRoomByName } from './Level.js';
 import { createInputManager, InputManager } from './InputManager.js';
 import { checkCollision } from './CollisionDetection.js';
-import { Room } from './Room.js';
+import { Room, WALL_THICKNESS, WALL_SPACING } from './Room.js';
 
 type CameraWithCleanup = UniversalCamera & {
   cleanup: () => void,
@@ -118,6 +118,38 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
   }
 };
 
+type CheckRoomTransitionParams = {
+  player: Player,
+  level: Level,
+};
+
+export const checkRoomTransition = ({ player, level }: CheckRoomTransitionParams) => {
+  const effectiveWallThickness = WALL_THICKNESS + WALL_SPACING / 2;
+  const pos = player.position;
+  
+  const isInsideRoom = (room: Room) => {
+    const minX = room.position.x - room.config.width / 2 + effectiveWallThickness;
+    const maxX = room.position.x + room.config.width / 2 - effectiveWallThickness;
+    const minZ = room.position.z - room.config.depth / 2 + effectiveWallThickness;
+    const maxZ = room.position.z + room.config.depth / 2 - effectiveWallThickness;
+    
+    const insideX = pos.x >= minX && pos.x <= maxX;
+    const insideZ = pos.z >= minZ && pos.z <= maxZ;
+    
+    const inside = insideX && insideZ;
+    return inside;
+  };
+  
+  if (isInsideRoom(player.currentRoom)) {
+    return;
+  }
+  
+  const newRoom = level.rooms.find((room) => isInsideRoom(room));
+  if (newRoom) {
+    player.currentRoom = newRoom;
+  }
+};
+
 export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParams) => {
   const startingRoom = findRoomByName(level, config.startingPlayerRoom);
   if (!startingRoom) {
@@ -138,6 +170,7 @@ export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParam
   
   const update = (deltaTime: number) => {
     updatePlayer({ player, deltaTime });
+    checkRoomTransition({ player, level });
   };
   
   const cleanup = () => {
