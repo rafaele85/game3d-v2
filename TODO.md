@@ -93,14 +93,32 @@
 - [x] Eliminate z-fighting and wall overlap issues with spatial separation
 - [x] Test: All rooms render correctly with maintained colors and collision functionality
 
-## Iteration 10: Simple Doorways Implementation
+## Iteration 10: Simple Doorways Implementation ✅
 **Goal**: Add doorway gaps in walls between adjacent rooms to allow player movement
 
-- [ ] Add doorway configuration to room adjacency system
-- [ ] Implement doorway gaps in wall generation (remove wall sections where doorways exist)
-- [ ] Ensure doorways align properly between adjacent rooms
-- [ ] Test: Player can move between rooms through doorways
-- [ ] Test: Collision detection still works with doorway gaps
+- [x] Add doorway configuration to room adjacency system
+- [x] Implement doorway gaps in wall generation (remove wall sections where doorways exist)
+- [x] Ensure doorways align properly between adjacent rooms
+- [x] Test: Player can move between rooms through doorways
+- [x] Test: Collision detection still works with doorway gaps
+- [x] Optimize room transition performance with cached boundaries
+
+## Iteration 11: Close Doorway Visual Gaps ✅
+**Goal**: Eliminate visible gaps between adjacent walls in doorway areas
+
+- [x] Identify the cause of visual gaps between room walls at doorway boundaries
+- [x] Implement solution to close gaps (extend wall segments, adjust positioning, or add filler geometry)
+- [x] Ensure doorways remain functional for player movement
+- [x] Test: No visible gaps between walls, doorways still work for transitions
+
+## Iteration 12: Texture Implementation for Walls and Surfaces
+**Goal**: Add texture loading and rendering system for walls, floors, and ceilings
+
+- [ ] Create texture loading system with proper asset management
+- [ ] Add texture configuration to room definitions
+- [ ] Apply textures to walls, floors, and ceilings
+- [ ] Ensure textures scale properly with room dimensions
+- [ ] Test: Rooms display with textures instead of solid colors
 
 ## Future Iterations (V1)
 - Create single shared walls between adjacent rooms instead of two overlapping walls
