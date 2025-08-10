@@ -53,6 +53,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
       roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
+      roomDoorways: player.currentRoom.config.doorways,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -71,6 +72,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
       roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
+      roomDoorways: player.currentRoom.config.doorways,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -89,6 +91,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
       roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
+      roomDoorways: player.currentRoom.config.doorways,
     });
     
     player.position.copyFrom(collision.correctedPosition);
@@ -107,6 +110,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
       roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
+      roomDoorways: player.currentRoom.config.doorways,
     });
     
     player.position.copyFrom(collision.correctedPosition);
