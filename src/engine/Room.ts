@@ -11,16 +11,17 @@ type LightConfig = {
   };
 };
 
+type RelativePosition = {
+  previousRoom: string;
+  direction: 'front' | 'back' | 'left' | 'right';
+};
+
 export type RoomConfig = {
   name: string;
   width: number;
   depth: number;
   height: number;
-  position: {
-    x: number;
-    y: number;
-    z: number;
-  };
+  positionRelative: RelativePosition;
   lights: LightConfig[];
   wallColor: {
     r: number;
@@ -37,6 +38,11 @@ type RoomMeshes = {
 
 export type Room = {
   config: RoomConfig;
+  position: {
+    x: number;
+    y: number;
+    z: number;
+  };
   meshes: RoomMeshes;
   lights: HemisphericLight[];
 };
@@ -44,22 +50,27 @@ export type Room = {
 type CreateRoomParams = {
   scene: Scene;
   config: RoomConfig;
+  position: {
+    x: number;
+    y: number;
+    z: number;
+  };
 };
 
-export const createRoom = ({ scene, config }: CreateRoomParams) => {
+export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   const floor = MeshBuilder.CreateBox('floor', { 
     width: config.width, 
     height: WALL_THICKNESS, 
     depth: config.depth, 
   }, scene);
-  floor.position = new Vector3(config.position.x, config.position.y - WALL_THICKNESS / 2, config.position.z);
+  floor.position = new Vector3(position.x, position.y - WALL_THICKNESS / 2, position.z);
 
   const ceiling = MeshBuilder.CreateBox('ceiling', { 
     width: config.width, 
     height: WALL_THICKNESS, 
     depth: config.depth, 
   }, scene);
-  ceiling.position = new Vector3(config.position.x, config.position.y + config.height - WALL_THICKNESS / 2, config.position.z);
+  ceiling.position = new Vector3(position.x, position.y + config.height - WALL_THICKNESS / 2, position.z);
 
   const wallMaterial = new StandardMaterial(`${config.name}-walls`, scene);
   wallMaterial.diffuseColor = new Color3(config.wallColor.r, config.wallColor.g, config.wallColor.b);
@@ -71,7 +82,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     height: config.height, 
     depth: WALL_THICKNESS, 
   }, scene);
-  frontWall.position = new Vector3(config.position.x, config.position.y + config.height / 2, config.position.z + config.depth / 2 - WALL_THICKNESS / 2);
+  frontWall.position = new Vector3(position.x, position.y + config.height / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2);
   frontWall.material = wallMaterial;
   walls.push(frontWall);
 
@@ -80,7 +91,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     height: config.height, 
     depth: WALL_THICKNESS, 
   }, scene);
-  backWall.position = new Vector3(config.position.x, config.position.y + config.height / 2, config.position.z - config.depth / 2 + WALL_THICKNESS / 2);
+  backWall.position = new Vector3(position.x, position.y + config.height / 2, position.z - config.depth / 2 + WALL_THICKNESS / 2);
   backWall.material = wallMaterial;
   walls.push(backWall);
 
@@ -89,7 +100,7 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     height: config.height, 
     depth: config.depth, 
   }, scene);
-  leftWall.position = new Vector3(config.position.x - config.width / 2 + WALL_THICKNESS / 2, config.position.y + config.height / 2, config.position.z);
+  leftWall.position = new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
   leftWall.material = wallMaterial;
   walls.push(leftWall);
 
@@ -98,13 +109,13 @@ export const createRoom = ({ scene, config }: CreateRoomParams) => {
     height: config.height, 
     depth: config.depth, 
   }, scene);
-  rightWall.position = new Vector3(config.position.x + config.width / 2 - WALL_THICKNESS / 2, config.position.y + config.height / 2, config.position.z);
+  rightWall.position = new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + config.height / 2, position.z);
   rightWall.material = wallMaterial;
   walls.push(rightWall);
 
-  const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: config.position });
+  const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
 
   const meshes: RoomMeshes = { floor, ceiling, walls };
   
-  return { config, meshes, lights };
+  return { config, position, meshes, lights };
 };

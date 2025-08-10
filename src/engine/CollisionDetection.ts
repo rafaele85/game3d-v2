@@ -1,5 +1,5 @@
 import { Vector3 } from '@babylonjs/core';
-import { RoomConfig, WALL_THICKNESS } from './Room.js';
+import { WALL_THICKNESS } from './Room.js';
 
 const PLAYER_RADIUS = 0.25;
 
@@ -10,7 +10,7 @@ export type CollisionResult = {
 
 type CheckCollisionParams = {
   newPosition: Vector3;
-  roomPosition: RoomConfig['position'];
+  roomPosition: { x: number; y: number; z: number };
   roomWidth: number;
   roomDepth: number;
 };

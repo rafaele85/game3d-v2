@@ -50,7 +50,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: player.currentRoom.config.position,
+      roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
     });
@@ -68,7 +68,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: player.currentRoom.config.position,
+      roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
     });
@@ -86,7 +86,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: player.currentRoom.config.position,
+      roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
     });
@@ -104,7 +104,7 @@ export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
     
     const collision = checkCollision({
       newPosition: newPosition,
-      roomPosition: player.currentRoom.config.position,
+      roomPosition: player.currentRoom.position,
       roomWidth: player.currentRoom.config.width,
       roomDepth: player.currentRoom.config.depth,
     });
@@ -122,9 +122,9 @@ export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParam
   
   // Position player at center of room, 2m above floor
   const position = new Vector3(
-    startingRoom.config.position.x,
-    startingRoom.config.position.y + PLAYER_HEIGHT_ABOVE_FLOOR,
-    startingRoom.config.position.z,
+    startingRoom.position.x,
+    startingRoom.position.y + PLAYER_HEIGHT_ABOVE_FLOOR,
+    startingRoom.position.z,
   );
   
   const camera = createCamera({ canvas, scene, position });

@@ -1,7 +1,5 @@
 # Coding Style Guidelines
 
-## Manual Code Review Rules
-
 The following coding style rules are **NOT automatically enforced** by ESLint or TypeScript compiler and must be checked during code review:
 
 ### No Explicit Return Types
@@ -27,22 +25,3 @@ The following coding style rules are **NOT automatically enforced** by ESLint or
 
 **Rationale**: Makes debugging easier and promotes clear variable naming.
 
-## Automatically Enforced Rules
-
-These rules are automatically enforced by ESLint and TypeScript:
-
-### Function Parameters (ESLint: max-params)
-- Wrap into object if more than 2 arguments OR if 2 arguments have the same type
-- Enforced by: `"max-params": ["error", 2]`
-
-### Types over Interfaces (ESLint: consistent-type-definitions)  
-- Always use `type` declarations instead of `interface`
-- Enforced by: `"@typescript-eslint/consistent-type-definitions": ["error", "type"]`
-
-### No Magic Numbers (ESLint: no-magic-numbers)
-- All numbers except -1, 0, 1, 2 must be named constants
-- Enforced by: `"no-magic-numbers": ["error", { "ignore": [-1, 0, 1, 2] }]`
-
-### No TODO Comments in Code (ESLint: no-warning-comments)
-- All TODOs must be in TODO.md file, not in code comments
-- Enforced by: `"no-warning-comments": ["error", { "terms": ["todo", "fixme", "hack", "bug"], "location": "anywhere" }]`
