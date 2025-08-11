@@ -1,15 +1,17 @@
 import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial } from '@babylonjs/core';
 import { createLights } from './Light.js';
 import { TextureConfig, createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
+import { generateUUID } from '../utils/uuid.js';
+import { createSceneObjects } from './SceneObject.js';
 
 export const WALL_THICKNESS = 0.01;
 export const WALL_SPACING = 0.09;
 export const DOORWAY_WIDTH = 2;
 export const DOORWAY_HEIGHT = 2.5;
+export const PLAQUE_WIDTH = 1;
+export const PLAQUE_HEIGHT = 0.5;
+export const PLAQUE_THICKNESS = 0.05;
 
-const generateUUID = (): string => {
-  return globalThis.crypto.randomUUID();
-};
 
 const createFloorCeiling = (params: { scene: Scene, config: RoomConfig, position: { x: number, y: number, z: number } }) => {
   const { scene, config, position } = params;
@@ -409,6 +411,18 @@ type RelativePosition = {
   direction: 'front' | 'back' | 'left' | 'right',
 };
 
+type PlaqueConfig = {
+  type: 'plaque',
+  wall: 'front' | 'back' | 'left' | 'right',
+  relativeCoordinates: {
+    x: number,
+    y: number,
+  },
+  label: string,
+};
+
+export type SceneObjectConfig = PlaqueConfig;
+
 export type RoomConfig = {
   name: string,
   width: number,
@@ -418,6 +432,7 @@ export type RoomConfig = {
   lights: LightConfig[],
   textureConfig: TextureConfig,
   doorways: ('front' | 'back' | 'left' | 'right')[],
+  sceneObjects: SceneObjectConfig[],
 };
 
 type RoomMeshes = {
@@ -425,6 +440,7 @@ type RoomMeshes = {
   ceiling: Mesh,
   walls: Mesh[],
   doorwayPanels: Mesh[],
+  sceneObjects: Mesh[],
 };
 
 export type RoomBounds = {
@@ -463,6 +479,9 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   // Create all walls and doorway panels
   const { walls, doorwayPanels } = createAllWalls({ scene, config, position });
   
+  // Create scene objects
+  const sceneObjects = createSceneObjects({ scene, config, roomCenterPosition: position });
+  
   // Create lights
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
 
@@ -475,7 +494,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     maxZ: position.z + config.depth / 2 - effectiveWallThickness,
   };
 
-  const meshes: RoomMeshes = { floor, ceiling, walls, doorwayPanels };
+  const meshes: RoomMeshes = { floor, ceiling, walls, doorwayPanels, sceneObjects };
   
   return { config, position, meshes, lights, bounds };
 };
