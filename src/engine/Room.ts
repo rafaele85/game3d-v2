@@ -163,6 +163,11 @@ const createFullWall = (params: {
   const wall = MeshBuilder.CreateBox(`${direction}Wall-${generateUUID()}`, wallConfig.size, scene);
   wall.position = wallConfig.pos;
   
+  // Rotate back and left walls 180 degrees around Y axis for proper texture mirroring
+  if (direction === 'back' || direction === 'left') {
+    wall.rotation.y = Math.PI;
+  }
+  
   const material = createTexturedMaterial({
     scene,
     name: `${config.name}-${direction}`,
@@ -211,33 +216,42 @@ const createTopSegment = (params: {
     return null;
   }
   
-  if (direction === 'front' || direction === 'back') {
-    const zOffset = direction === 'front' 
-      ? config.depth / 2 - WALL_THICKNESS / 2 
-      : -config.depth / 2 + WALL_THICKNESS / 2;
-    
-    return createWallSegment({
-      scene,
-      config,
-      direction,
-      segmentType: 'top',
+  const topSegmentConfigs = {
+    front: {
       size: { width: config.width, height: topWallHeight, depth: WALL_THICKNESS },
-      position: new Vector3(position.x, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z + zOffset),
-    });
-  } else {
-    const xOffset = direction === 'left' 
-      ? -config.width / 2 + WALL_THICKNESS / 2 
-      : config.width / 2 - WALL_THICKNESS / 2;
-    
-    return createWallSegment({
-      scene,
-      config,
-      direction,
-      segmentType: 'top',
+      pos: new Vector3(position.x, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2),
+    },
+    back: {
+      size: { width: config.width, height: topWallHeight, depth: WALL_THICKNESS },
+      pos: new Vector3(position.x, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z - config.depth / 2 + WALL_THICKNESS / 2),
+    },
+    left: {
       size: { width: WALL_THICKNESS, height: topWallHeight, depth: config.depth },
-      position: new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z),
-    });
+      pos: new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z),
+    },
+    right: {
+      size: { width: WALL_THICKNESS, height: topWallHeight, depth: config.depth },
+      pos: new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z),
+    },
+  };
+  
+  const segmentConfig = topSegmentConfigs[direction];
+  
+  const topSegment = createWallSegment({
+    scene,
+    config,
+    direction,
+    segmentType: 'top',
+    size: segmentConfig.size,
+    position: segmentConfig.pos,
+  });
+  
+  // Rotate back and left segments 180 degrees around Y axis for proper texture mirroring
+  if (direction === 'back' || direction === 'left') {
+    topSegment.rotation.y = Math.PI;
   }
+  
+  return topSegment;
 };
 
 const createSideSegments = (params: {
