@@ -4,7 +4,7 @@ import { generateUUID } from '../utils/uuid.js';
 
 export const PLAQUE_WIDTH = 2;
 export const PLAQUE_HEIGHT = 1;
-export const PLAQUE_THICKNESS = 0.2;
+export const PLAQUE_THICKNESS = 0.02;
 
 type PlaqueConfig = Extract<SceneObjectConfig, { type: 'plaque' }>;
 
@@ -85,19 +85,22 @@ const createPlaque = (params: {
   plaque.position = wallConfig.plaquePos;
   plaque.rotation.y = wallConfig.rotation;
   
-  // Debug logging
-  console.log(`Created plaque "${label}" on ${wall} wall at position:`, wallConfig.plaquePos);
-  console.log('Room center:', roomCenterPosition);
-  console.log('Relative coords:', relativeCoordinates);
-  
-  
-  // Create plaque material with text (bright red for debugging)
+  // Create plaque material with text
   const plaqueTexture = new DynamicTexture(`plaque-texture-${generateUUID()}`, { width: 512, height: 256 }, scene);
-  plaqueTexture.drawText(label, null, null, '48px Arial', '#000000', '#ff0000', true);
+  
+  // For left and right walls, rotate the texture to compensate for mesh rotation
+  if (wall === 'left' || wall === 'right') {
+    plaqueTexture.getContext().translate(256, 128); // Move to center
+    plaqueTexture.getContext().rotate(Math.PI); // Rotate 180 degrees
+    plaqueTexture.getContext().translate(-256, -128); // Move back
+  }
+  
+  plaqueTexture.drawText(label, null, null, '32px Arial', '#ffffff', '#404040', true);
   
   const plaqueMaterial = new StandardMaterial(`plaque-material-${generateUUID()}`, scene);
   plaqueMaterial.diffuseTexture = plaqueTexture;
-  plaqueMaterial.emissiveColor = { r: 1, g: 0, b: 0 }; // Bright red emission for visibility
+  plaqueMaterial.specularColor = { r: 0.8, g: 0.8, b: 0.8 }; // Glossy highlight
+  plaqueMaterial.specularPower = 64; // Shiny surface
   plaque.material = plaqueMaterial;
   
   return plaque;
