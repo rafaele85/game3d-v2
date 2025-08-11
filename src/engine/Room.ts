@@ -46,61 +46,89 @@ const createDoorwayPanels = (params: {
   
   const directionConfigs = {
     front: {
-      leftPos: new Vector3(position.x - DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 + WALL_SPACING / 2),
-      rightPos: new Vector3(position.x + DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 + WALL_SPACING / 2),
-      topPos: new Vector3(position.x, position.y + DOORWAY_HEIGHT, position.z + config.depth / 2 + WALL_SPACING / 2),
-      bottomPos: new Vector3(position.x, position.y, position.z + config.depth / 2 + WALL_SPACING / 2),
-      leftRightSize: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: WALL_SPACING },
-      topBottomSize: { width: DOORWAY_WIDTH, height: WALL_THICKNESS, depth: WALL_SPACING },
+      left: {
+        pos: new Vector3(position.x - DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 + WALL_SPACING / 2),
+        size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: WALL_SPACING },
+      },
+      right: {
+        pos: new Vector3(position.x + DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 + WALL_SPACING / 2),
+        size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: WALL_SPACING },
+      },
+      top: {
+        pos: new Vector3(position.x, position.y + DOORWAY_HEIGHT, position.z + config.depth / 2 + WALL_SPACING / 2),
+        size: { width: DOORWAY_WIDTH, height: WALL_THICKNESS, depth: WALL_SPACING },
+      },
+      bottom: {
+        pos: new Vector3(position.x, position.y, position.z + config.depth / 2 + WALL_SPACING / 2),
+        size: { width: DOORWAY_WIDTH, height: WALL_THICKNESS, depth: WALL_SPACING },
+      },
     },
     back: {
-      leftPos: new Vector3(position.x - DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 - WALL_SPACING / 2),
-      rightPos: new Vector3(position.x + DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 - WALL_SPACING / 2),
-      topPos: new Vector3(position.x, position.y + DOORWAY_HEIGHT, position.z - config.depth / 2 - WALL_SPACING / 2),
-      bottomPos: new Vector3(position.x, position.y, position.z - config.depth / 2 - WALL_SPACING / 2),
-      leftRightSize: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: WALL_SPACING },
-      topBottomSize: { width: DOORWAY_WIDTH, height: WALL_THICKNESS, depth: WALL_SPACING },
+      left: {
+        pos: new Vector3(position.x - DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 - WALL_SPACING / 2),
+        size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: WALL_SPACING },
+      },
+      right: {
+        pos: new Vector3(position.x + DOORWAY_WIDTH / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 - WALL_SPACING / 2),
+        size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: WALL_SPACING },
+      },
+      top: {
+        pos: new Vector3(position.x, position.y + DOORWAY_HEIGHT, position.z - config.depth / 2 - WALL_SPACING / 2),
+        size: { width: DOORWAY_WIDTH, height: WALL_THICKNESS, depth: WALL_SPACING },
+      },
+      bottom: {
+        pos: new Vector3(position.x, position.y, position.z - config.depth / 2 - WALL_SPACING / 2),
+        size: { width: DOORWAY_WIDTH, height: WALL_THICKNESS, depth: WALL_SPACING },
+      },
     },
     left: {
-      leftPos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z + DOORWAY_WIDTH / 2),
-      rightPos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z - DOORWAY_WIDTH / 2),
-      topPos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y + DOORWAY_HEIGHT, position.z),
-      bottomPos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y, position.z),
-      leftRightSize: { width: WALL_SPACING, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
-      topBottomSize: { width: WALL_SPACING, height: WALL_THICKNESS, depth: DOORWAY_WIDTH },
+      left: {
+        pos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z + DOORWAY_WIDTH / 2),
+        size: { width: WALL_SPACING, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+      },
+      right: {
+        pos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z - DOORWAY_WIDTH / 2),
+        size: { width: WALL_SPACING, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+      },
+      top: {
+        pos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y + DOORWAY_HEIGHT, position.z),
+        size: { width: WALL_SPACING, height: WALL_THICKNESS, depth: DOORWAY_WIDTH },
+      },
+      bottom: {
+        pos: new Vector3(position.x - config.width / 2 - WALL_SPACING / 2, position.y, position.z),
+        size: { width: WALL_SPACING, height: WALL_THICKNESS, depth: DOORWAY_WIDTH },
+      },
     },
     right: {
-      leftPos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z + DOORWAY_WIDTH / 2),
-      rightPos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z - DOORWAY_WIDTH / 2),
-      topPos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y + DOORWAY_HEIGHT, position.z),
-      bottomPos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y, position.z),
-      leftRightSize: { width: WALL_SPACING, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
-      topBottomSize: { width: WALL_SPACING, height: WALL_THICKNESS, depth: DOORWAY_WIDTH },
+      left: {
+        pos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z + DOORWAY_WIDTH / 2),
+        size: { width: WALL_SPACING, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+      },
+      right: {
+        pos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y + DOORWAY_HEIGHT / 2, position.z - DOORWAY_WIDTH / 2),
+        size: { width: WALL_SPACING, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+      },
+      top: {
+        pos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y + DOORWAY_HEIGHT, position.z),
+        size: { width: WALL_SPACING, height: WALL_THICKNESS, depth: DOORWAY_WIDTH },
+      },
+      bottom: {
+        pos: new Vector3(position.x + config.width / 2 + WALL_SPACING / 2, position.y, position.z),
+        size: { width: WALL_SPACING, height: WALL_THICKNESS, depth: DOORWAY_WIDTH },
+      },
     },
   };
   
   const dirConfig = directionConfigs[direction];
+  const panelTypes: ('left' | 'right' | 'top' | 'bottom')[] = ['left', 'right', 'top', 'bottom'];
   
-  // Create 4 panels: left, right, top, bottom
-  const leftPanel = MeshBuilder.CreateBox(`${direction}Doorway-left-${generateUUID()}`, dirConfig.leftRightSize, scene);
-  leftPanel.position = dirConfig.leftPos;
-  leftPanel.material = grayMaterial;
-  panels.push(leftPanel);
-  
-  const rightPanel = MeshBuilder.CreateBox(`${direction}Doorway-right-${generateUUID()}`, dirConfig.leftRightSize, scene);
-  rightPanel.position = dirConfig.rightPos;
-  rightPanel.material = grayMaterial;
-  panels.push(rightPanel);
-  
-  const topPanel = MeshBuilder.CreateBox(`${direction}Doorway-top-${generateUUID()}`, dirConfig.topBottomSize, scene);
-  topPanel.position = dirConfig.topPos;
-  topPanel.material = grayMaterial;
-  panels.push(topPanel);
-  
-  const bottomPanel = MeshBuilder.CreateBox(`${direction}Doorway-bottom-${generateUUID()}`, dirConfig.topBottomSize, scene);
-  bottomPanel.position = dirConfig.bottomPos;
-  bottomPanel.material = grayMaterial;
-  panels.push(bottomPanel);
+  for (const panelType of panelTypes) {
+    const panelConfig = dirConfig[panelType];
+    const panel = MeshBuilder.CreateBox(`${direction}Doorway-${panelType}-${generateUUID()}`, panelConfig.size, scene);
+    panel.position = panelConfig.pos;
+    panel.material = grayMaterial;
+    panels.push(panel);
+  }
   
   return panels;
 };
