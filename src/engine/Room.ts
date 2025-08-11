@@ -174,6 +174,150 @@ const createFullWall = (params: {
   return wall;
 };
 
+const createWallSegment = (params: {
+  scene: Scene,
+  config: RoomConfig,
+  direction: 'front' | 'back' | 'left' | 'right',
+  segmentType: string,
+  size: { width: number, height: number, depth: number },
+  position: Vector3,
+}): Mesh => {
+  const { scene, config, direction, segmentType, size, position } = params;
+  
+  const wall = MeshBuilder.CreateBox(`${direction}Wall-${segmentType}-${generateUUID()}`, size, scene);
+  wall.position = position;
+  
+  const material = createTexturedMaterial({
+    scene,
+    name: `${config.name}-${direction}-${segmentType}`,
+    textureConfig: config.textureConfig,
+    surfaceType: 'wall',
+  });
+  wall.material = material;
+  
+  return wall;
+};
+
+const createTopSegment = (params: {
+  scene: Scene,
+  config: RoomConfig,
+  position: { x: number, y: number, z: number },
+  direction: 'front' | 'back' | 'left' | 'right',
+  topWallHeight: number,
+}): Mesh | null => {
+  const { scene, config, position, direction, topWallHeight } = params;
+  
+  if (topWallHeight <= 0) {
+    return null;
+  }
+  
+  if (direction === 'front' || direction === 'back') {
+    const zOffset = direction === 'front' 
+      ? config.depth / 2 - WALL_THICKNESS / 2 
+      : -config.depth / 2 + WALL_THICKNESS / 2;
+    
+    return createWallSegment({
+      scene,
+      config,
+      direction,
+      segmentType: 'top',
+      size: { width: config.width, height: topWallHeight, depth: WALL_THICKNESS },
+      position: new Vector3(position.x, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z + zOffset),
+    });
+  } else {
+    const xOffset = direction === 'left' 
+      ? -config.width / 2 + WALL_THICKNESS / 2 
+      : config.width / 2 - WALL_THICKNESS / 2;
+    
+    return createWallSegment({
+      scene,
+      config,
+      direction,
+      segmentType: 'top',
+      size: { width: WALL_THICKNESS, height: topWallHeight, depth: config.depth },
+      position: new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z),
+    });
+  }
+};
+
+const createSideSegments = (params: {
+  scene: Scene,
+  config: RoomConfig,
+  position: { x: number, y: number, z: number },
+  direction: 'front' | 'back' | 'left' | 'right',
+}): Mesh[] => {
+  const { scene, config, position, direction } = params;
+  const segments: Mesh[] = [];
+  
+  if (direction === 'front' || direction === 'back') {
+    const sideWidth = (config.width - DOORWAY_WIDTH) / 2;
+    if (sideWidth <= 0) {
+      return segments;
+    }
+    
+    const zOffset = direction === 'front' 
+      ? config.depth / 2 - WALL_THICKNESS / 2 
+      : -config.depth / 2 + WALL_THICKNESS / 2;
+    
+    const sideSegments = [
+      {
+        type: 'left',
+        position: new Vector3(position.x - config.width / 2 + sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + zOffset),
+      },
+      {
+        type: 'right',
+        position: new Vector3(position.x + config.width / 2 - sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + zOffset),
+      },
+    ];
+    
+    for (const segment of sideSegments) {
+      const wall = createWallSegment({
+        scene,
+        config,
+        direction,
+        segmentType: segment.type,
+        size: { width: sideWidth, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+        position: segment.position,
+      });
+      segments.push(wall);
+    }
+  } else {
+    const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
+    if (sideDepth <= 0) {
+      return segments;
+    }
+    
+    const xOffset = direction === 'left' 
+      ? -config.width / 2 + WALL_THICKNESS / 2 
+      : config.width / 2 - WALL_THICKNESS / 2;
+    
+    const sideSegments = [
+      {
+        type: 'front',
+        position: new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2),
+      },
+      {
+        type: 'back',
+        position: new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2),
+      },
+    ];
+    
+    for (const segment of sideSegments) {
+      const wall = createWallSegment({
+        scene,
+        config,
+        direction,
+        segmentType: segment.type,
+        size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: sideDepth },
+        position: segment.position,
+      });
+      segments.push(wall);
+    }
+  }
+  
+  return segments;
+};
+
 const createWallSegments = (params: {
   scene: Scene,
   config: RoomConfig,
@@ -184,125 +328,13 @@ const createWallSegments = (params: {
   const walls: Mesh[] = [];
   const topWallHeight = config.height - DOORWAY_HEIGHT;
   
-  if (direction === 'front' || direction === 'back') {
-    const sideWidth = (config.width - DOORWAY_WIDTH) / 2;
-    const zOffset = direction === 'front' 
-      ? config.depth / 2 - WALL_THICKNESS / 2 
-      : -config.depth / 2 + WALL_THICKNESS / 2;
-    
-    // Top wall segment
-    if (topWallHeight > 0) {
-      const topWall = MeshBuilder.CreateBox(`${direction}Wall-top-${generateUUID()}`, {
-        width: config.width,
-        height: topWallHeight,
-        depth: WALL_THICKNESS,
-      }, scene);
-      topWall.position = new Vector3(position.x, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z + zOffset);
-      
-      const topMaterial = createTexturedMaterial({
-        scene,
-        name: `${config.name}-${direction}-top`,
-        textureConfig: config.textureConfig,
-        surfaceType: 'wall',
-      });
-      topWall.material = topMaterial;
-      walls.push(topWall);
-    }
-    
-    // Left and right segments
-    if (sideWidth > 0) {
-      const leftWall = MeshBuilder.CreateBox(`${direction}Wall-left-${generateUUID()}`, {
-        width: sideWidth,
-        height: DOORWAY_HEIGHT,
-        depth: WALL_THICKNESS,
-      }, scene);
-      leftWall.position = new Vector3(position.x - config.width / 2 + sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + zOffset);
-      
-      const leftMaterial = createTexturedMaterial({
-        scene,
-        name: `${config.name}-${direction}-left`,
-        textureConfig: config.textureConfig,
-        surfaceType: 'wall',
-      });
-      leftWall.material = leftMaterial;
-      walls.push(leftWall);
-      
-      const rightWall = MeshBuilder.CreateBox(`${direction}Wall-right-${generateUUID()}`, {
-        width: sideWidth,
-        height: DOORWAY_HEIGHT,
-        depth: WALL_THICKNESS,
-      }, scene);
-      rightWall.position = new Vector3(position.x + config.width / 2 - sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + zOffset);
-      
-      const rightMaterial = createTexturedMaterial({
-        scene,
-        name: `${config.name}-${direction}-right`,
-        textureConfig: config.textureConfig,
-        surfaceType: 'wall',
-      });
-      rightWall.material = rightMaterial;
-      walls.push(rightWall);
-    }
-  } else { // left or right
-    const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
-    const xOffset = direction === 'left' 
-      ? -config.width / 2 + WALL_THICKNESS / 2 
-      : config.width / 2 - WALL_THICKNESS / 2;
-    
-    // Top wall segment
-    if (topWallHeight > 0) {
-      const topWall = MeshBuilder.CreateBox(`${direction}Wall-top-${generateUUID()}`, {
-        width: WALL_THICKNESS,
-        height: topWallHeight,
-        depth: config.depth,
-      }, scene);
-      topWall.position = new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT + topWallHeight / 2, position.z);
-      
-      const topMaterial = createTexturedMaterial({
-        scene,
-        name: `${config.name}-${direction}-top`,
-        textureConfig: config.textureConfig,
-        surfaceType: 'wall',
-      });
-      topWall.material = topMaterial;
-      walls.push(topWall);
-    }
-    
-    // Front and back segments
-    if (sideDepth > 0) {
-      const frontWall = MeshBuilder.CreateBox(`${direction}Wall-front-${generateUUID()}`, {
-        width: WALL_THICKNESS,
-        height: DOORWAY_HEIGHT,
-        depth: sideDepth,
-      }, scene);
-      frontWall.position = new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2);
-      
-      const frontMaterial = createTexturedMaterial({
-        scene,
-        name: `${config.name}-${direction}-front`,
-        textureConfig: config.textureConfig,
-        surfaceType: 'wall',
-      });
-      frontWall.material = frontMaterial;
-      walls.push(frontWall);
-      
-      const backWall = MeshBuilder.CreateBox(`${direction}Wall-back-${generateUUID()}`, {
-        width: WALL_THICKNESS,
-        height: DOORWAY_HEIGHT,
-        depth: sideDepth,
-      }, scene);
-      backWall.position = new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2);
-      
-      const backMaterial = createTexturedMaterial({
-        scene,
-        name: `${config.name}-${direction}-back`,
-        textureConfig: config.textureConfig,
-        surfaceType: 'wall',
-      });
-      backWall.material = backMaterial;
-      walls.push(backWall);
-    }
+  const topSegment = createTopSegment({ scene, config, position, direction, topWallHeight });
+  if (topSegment) {
+    walls.push(topSegment);
   }
+  
+  const sideSegments = createSideSegments({ scene, config, position, direction });
+  walls.push(...sideSegments);
   
   return walls;
 };
