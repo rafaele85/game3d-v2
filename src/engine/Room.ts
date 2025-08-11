@@ -263,70 +263,86 @@ const createSideSegments = (params: {
   const { scene, config, position, direction } = params;
   const segments: Mesh[] = [];
   
-  if (direction === 'front' || direction === 'back') {
-    const sideWidth = (config.width - DOORWAY_WIDTH) / 2;
-    if (sideWidth <= 0) {
-      return segments;
+  const sideWidth = (config.width - DOORWAY_WIDTH) / 2;
+  const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
+  
+  const sideSegmentConfigs = {
+    front: {
+      segments: sideWidth > 0 ? [
+        {
+          type: 'left',
+          size: { width: sideWidth, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+          pos: new Vector3(position.x - config.width / 2 + sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2),
+        },
+        {
+          type: 'right',
+          size: { width: sideWidth, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+          pos: new Vector3(position.x + config.width / 2 - sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - WALL_THICKNESS / 2),
+        },
+      ] : [],
+    },
+    back: {
+      segments: sideWidth > 0 ? [
+        {
+          type: 'left',
+          size: { width: sideWidth, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+          pos: new Vector3(position.x - config.width / 2 + sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + WALL_THICKNESS / 2),
+        },
+        {
+          type: 'right',
+          size: { width: sideWidth, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
+          pos: new Vector3(position.x + config.width / 2 - sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + WALL_THICKNESS / 2),
+        },
+      ] : [],
+    },
+    left: {
+      segments: sideDepth > 0 ? [
+        {
+          type: 'front',
+          size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: sideDepth },
+          pos: new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2),
+        },
+        {
+          type: 'back',
+          size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: sideDepth },
+          pos: new Vector3(position.x - config.width / 2 + WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2),
+        },
+      ] : [],
+    },
+    right: {
+      segments: sideDepth > 0 ? [
+        {
+          type: 'front',
+          size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: sideDepth },
+          pos: new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2),
+        },
+        {
+          type: 'back',
+          size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: sideDepth },
+          pos: new Vector3(position.x + config.width / 2 - WALL_THICKNESS / 2, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2),
+        },
+      ] : [],
+    },
+  };
+  
+  const directionConfig = sideSegmentConfigs[direction];
+  
+  for (const segmentConfig of directionConfig.segments) {
+    const wall = createWallSegment({
+      scene,
+      config,
+      direction,
+      segmentType: segmentConfig.type,
+      size: segmentConfig.size,
+      position: segmentConfig.pos,
+    });
+    
+    // Rotate back and left segments 180 degrees around Y axis for proper texture mirroring
+    if (direction === 'back' || direction === 'left') {
+      wall.rotation.y = Math.PI;
     }
     
-    const zOffset = direction === 'front' 
-      ? config.depth / 2 - WALL_THICKNESS / 2 
-      : -config.depth / 2 + WALL_THICKNESS / 2;
-    
-    const sideSegments = [
-      {
-        type: 'left',
-        position: new Vector3(position.x - config.width / 2 + sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + zOffset),
-      },
-      {
-        type: 'right',
-        position: new Vector3(position.x + config.width / 2 - sideWidth / 2, position.y + DOORWAY_HEIGHT / 2, position.z + zOffset),
-      },
-    ];
-    
-    for (const segment of sideSegments) {
-      const wall = createWallSegment({
-        scene,
-        config,
-        direction,
-        segmentType: segment.type,
-        size: { width: sideWidth, height: DOORWAY_HEIGHT, depth: WALL_THICKNESS },
-        position: segment.position,
-      });
-      segments.push(wall);
-    }
-  } else {
-    const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
-    if (sideDepth <= 0) {
-      return segments;
-    }
-    
-    const xOffset = direction === 'left' 
-      ? -config.width / 2 + WALL_THICKNESS / 2 
-      : config.width / 2 - WALL_THICKNESS / 2;
-    
-    const sideSegments = [
-      {
-        type: 'front',
-        position: new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT / 2, position.z + config.depth / 2 - sideDepth / 2),
-      },
-      {
-        type: 'back',
-        position: new Vector3(position.x + xOffset, position.y + DOORWAY_HEIGHT / 2, position.z - config.depth / 2 + sideDepth / 2),
-      },
-    ];
-    
-    for (const segment of sideSegments) {
-      const wall = createWallSegment({
-        scene,
-        config,
-        direction,
-        segmentType: segment.type,
-        size: { width: WALL_THICKNESS, height: DOORWAY_HEIGHT, depth: sideDepth },
-        position: segment.position,
-      });
-      segments.push(wall);
-    }
+    segments.push(wall);
   }
   
   return segments;
