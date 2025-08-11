@@ -1,4 +1,4 @@
-import { Scene, MeshBuilder, Mesh, Vector3, StandardMaterial, DynamicTexture } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, Vector3, StandardMaterial, DynamicTexture, Color3 } from '@babylonjs/core';
 import { RoomConfig, SceneObjectConfig } from './Room.js';
 import { generateUUID } from '../utils/uuid.js';
 
@@ -90,16 +90,16 @@ const createPlaque = (params: {
   
   // For left and right walls, rotate the texture to compensate for mesh rotation
   if (wall === 'left' || wall === 'right') {
-    plaqueTexture.getContext().translate(256, 128); // Move to center
-    plaqueTexture.getContext().rotate(Math.PI); // Rotate 180 degrees
-    plaqueTexture.getContext().translate(-256, -128); // Move back
+    plaqueTexture.getContext().translate(256, 128);
+    plaqueTexture.getContext().rotate(Math.PI);
+    plaqueTexture.getContext().translate(-256, -128);
   }
   
   plaqueTexture.drawText(label, null, null, '32px Arial', '#ffffff', '#404040', true);
   
   const plaqueMaterial = new StandardMaterial(`plaque-material-${generateUUID()}`, scene);
   plaqueMaterial.diffuseTexture = plaqueTexture;
-  plaqueMaterial.specularColor = { r: 0.8, g: 0.8, b: 0.8 }; // Glossy highlight
+  plaqueMaterial.specularColor = new Color3(0.8, 0.8, 0.8);
   plaqueMaterial.specularPower = 64; // Shiny surface
   plaque.material = plaqueMaterial;
   
@@ -114,8 +114,6 @@ export const createSceneObjects = (params: {
   const { scene, config, roomCenterPosition } = params;
   const objects: Mesh[] = [];
   
-  console.log(`Creating scene objects for room "${config.name}", found ${config.sceneObjects.length} objects`);
-  
   for (const objectConfig of config.sceneObjects) {
     if (objectConfig.type === 'plaque') {
       const plaque = createPlaque({ scene, config, roomCenterPosition, plaqueConfig: objectConfig });
@@ -123,6 +121,5 @@ export const createSceneObjects = (params: {
     }
   }
   
-  console.log(`Created ${objects.length} scene objects for room "${config.name}"`);
   return objects;
 };

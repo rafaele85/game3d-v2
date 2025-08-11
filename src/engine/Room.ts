@@ -1,4 +1,4 @@
-import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, DynamicTexture } from '@babylonjs/core';
 import { createLights } from './Light.js';
 import { TextureConfig, createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
 import { generateUUID } from '../utils/uuid.js';
@@ -170,12 +170,32 @@ const createFullWall = (params: {
     wall.rotation.y = Math.PI;
   }
   
+  // Create DynamicTexture for walls to allow rotation when needed
+  const dynamicTexture = new DynamicTexture(`wall-${config.name}-${direction}`, { width: 512, height: 512 }, scene);
+  const context = dynamicTexture.getContext();
+  
+  // Load the image from room configuration
+  const img = new Image();
+  img.onload = () => {
+    // Apply rotation for left and right walls (90 degrees)
+    if (direction === 'left' || direction === 'right') {
+      context.translate(256, 256); // Move to center
+      context.rotate(Math.PI / 2); // Rotate 90 degrees
+      context.translate(-256, -256); // Move back
+    }
+    context.drawImage(img, 0, 0, 512, 512);
+    dynamicTexture.update();
+  };
+  img.src = config.textureConfig.wallTexture; // Get path from room config
+  
   const material = createTexturedMaterial({
     scene,
     name: `${config.name}-${direction}`,
     textureConfig: config.textureConfig,
     surfaceType: 'wall',
   });
+  material.diffuseTexture = dynamicTexture; // Use our dynamic texture instead
+  
   wall.material = material;
   
   return wall;
@@ -194,12 +214,32 @@ const createWallSegment = (params: {
   const wall = MeshBuilder.CreateBox(`${direction}Wall-${segmentType}-${generateUUID()}`, size, scene);
   wall.position = position;
   
+  // Create DynamicTexture for wall segments to allow rotation when needed
+  const dynamicTexture = new DynamicTexture(`wall-segment-${config.name}-${direction}-${segmentType}`, { width: 512, height: 512 }, scene);
+  const context = dynamicTexture.getContext();
+  
+  // Load the image from room configuration
+  const img = new Image();
+  img.onload = () => {
+    // Apply rotation for left and right wall segments (90 degrees)
+    if (direction === 'left' || direction === 'right') {
+      context.translate(256, 256); // Move to center
+      context.rotate(Math.PI / 2); // Rotate 90 degrees
+      context.translate(-256, -256); // Move back
+    }
+    context.drawImage(img, 0, 0, 512, 512);
+    dynamicTexture.update();
+  };
+  img.src = config.textureConfig.wallTexture; // Get path from room config
+  
   const material = createTexturedMaterial({
     scene,
     name: `${config.name}-${direction}-${segmentType}`,
     textureConfig: config.textureConfig,
     surfaceType: 'wall',
   });
+  material.diffuseTexture = dynamicTexture; // Use our dynamic texture instead
+  
   wall.material = material;
   
   return wall;
