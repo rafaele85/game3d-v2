@@ -7,6 +7,10 @@ export const WALL_SPACING = 0.09;
 export const DOORWAY_WIDTH = 2;
 export const DOORWAY_HEIGHT = 2.5;
 
+const generateUUID = (): string => {
+  return globalThis.crypto.randomUUID();
+};
+
 type LightConfig = {
   relativeDirection: {
     x: number,
@@ -68,7 +72,7 @@ type CreateRoomParams = {
 };
 
 export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
-  const floor = MeshBuilder.CreateBox('floor', { 
+  const floor = MeshBuilder.CreateBox(`floor-${generateUUID()}`, { 
     width: config.width, 
     height: WALL_THICKNESS, 
     depth: config.depth, 
@@ -77,7 +81,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   const floorMaterial = createTexturedMaterial({ scene, name: `${config.name}-floor`, textureConfig: config.textureConfig, surfaceType: 'floor' });
   floor.material = floorMaterial;
 
-  const ceiling = MeshBuilder.CreateBox('ceiling', { 
+  const ceiling = MeshBuilder.CreateBox(`ceiling-${generateUUID()}`, { 
     width: config.width, 
     height: WALL_THICKNESS, 
     depth: config.depth, 
@@ -98,7 +102,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     const sideWidth = (config.width - DOORWAY_WIDTH) / 2;
     
     if (topWallHeight > 0) {
-      const frontTopWall = MeshBuilder.CreateBox('frontWall-top', { 
+      const frontTopWall = MeshBuilder.CreateBox(`frontWall-top-${generateUUID()}`, { 
         width: config.width, 
         height: topWallHeight, 
         depth: WALL_THICKNESS, 
@@ -115,7 +119,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     }
     
     if (sideWidth > 0) {
-      const frontLeftWall = MeshBuilder.CreateBox('frontWall-left', { 
+      const frontLeftWall = MeshBuilder.CreateBox(`frontWall-left-${generateUUID()}`, { 
         width: sideWidth, 
         height: DOORWAY_HEIGHT, 
         depth: WALL_THICKNESS, 
@@ -130,7 +134,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       frontLeftWall.material = frontLeftMaterial;
       walls.push(frontLeftWall);
       
-      const frontRightWall = MeshBuilder.CreateBox('frontWall-right', { 
+      const frontRightWall = MeshBuilder.CreateBox(`frontWall-right-${generateUUID()}`, { 
         width: sideWidth, 
         height: DOORWAY_HEIGHT, 
         depth: WALL_THICKNESS, 
@@ -146,7 +150,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       walls.push(frontRightWall);
     }
     
-    const frontDoorwayLeft = MeshBuilder.CreateBox('frontDoorway-left', { 
+    const frontDoorwayLeft = MeshBuilder.CreateBox(`frontDoorway-left-${generateUUID()}`, { 
       width: WALL_THICKNESS, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_SPACING, 
@@ -155,7 +159,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     frontDoorwayLeft.material = grayMaterial;
     doorwayPanels.push(frontDoorwayLeft);
     
-    const frontDoorwayRight = MeshBuilder.CreateBox('frontDoorway-right', { 
+    const frontDoorwayRight = MeshBuilder.CreateBox(`frontDoorway-right-${generateUUID()}`, { 
       width: WALL_THICKNESS, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_SPACING, 
@@ -164,7 +168,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     frontDoorwayRight.material = grayMaterial;
     doorwayPanels.push(frontDoorwayRight);
     
-    const frontDoorwayTop = MeshBuilder.CreateBox('frontDoorway-top', { 
+    const frontDoorwayTop = MeshBuilder.CreateBox(`frontDoorway-top-${generateUUID()}`, { 
       width: DOORWAY_WIDTH, 
       height: WALL_THICKNESS, 
       depth: WALL_SPACING, 
@@ -173,7 +177,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     frontDoorwayTop.material = grayMaterial;
     doorwayPanels.push(frontDoorwayTop);
     
-    const frontDoorwayBottom = MeshBuilder.CreateBox('frontDoorway-bottom', { 
+    const frontDoorwayBottom = MeshBuilder.CreateBox(`frontDoorway-bottom-${generateUUID()}`, { 
       width: DOORWAY_WIDTH, 
       height: WALL_THICKNESS, 
       depth: WALL_SPACING, 
@@ -182,7 +186,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     frontDoorwayBottom.material = grayMaterial;
     doorwayPanels.push(frontDoorwayBottom);
   } else {
-    const frontWall = MeshBuilder.CreateBox('frontWall', { 
+    const frontWall = MeshBuilder.CreateBox(`frontWall-${generateUUID()}`, { 
       width: config.width, 
       height: config.height, 
       depth: WALL_THICKNESS, 
@@ -203,7 +207,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     const sideWidth = (config.width - DOORWAY_WIDTH) / 2;
     
     if (topWallHeight > 0) {
-      const backTopWall = MeshBuilder.CreateBox('backWall-top', { 
+      const backTopWall = MeshBuilder.CreateBox(`backWall-top-${generateUUID()}`, { 
         width: config.width, 
         height: topWallHeight, 
         depth: WALL_THICKNESS, 
@@ -214,7 +218,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     }
     
     if (sideWidth > 0) {
-      const backLeftWall = MeshBuilder.CreateBox('backWall-left', { 
+      const backLeftWall = MeshBuilder.CreateBox(`backWall-left-${generateUUID()}`, { 
         width: sideWidth, 
         height: DOORWAY_HEIGHT, 
         depth: WALL_THICKNESS, 
@@ -223,7 +227,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       backLeftWall.material = wallMaterial;
       walls.push(backLeftWall);
       
-      const backRightWall = MeshBuilder.CreateBox('backWall-right', { 
+      const backRightWall = MeshBuilder.CreateBox(`backWall-right-${generateUUID()}`, { 
         width: sideWidth, 
         height: DOORWAY_HEIGHT, 
         depth: WALL_THICKNESS, 
@@ -233,7 +237,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       walls.push(backRightWall);
     }
     
-    const backDoorwayLeft = MeshBuilder.CreateBox('backDoorway-left', { 
+    const backDoorwayLeft = MeshBuilder.CreateBox(`backDoorway-left-${generateUUID()}`, { 
       width: WALL_THICKNESS, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_SPACING, 
@@ -242,7 +246,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     backDoorwayLeft.material = grayMaterial;
     doorwayPanels.push(backDoorwayLeft);
     
-    const backDoorwayRight = MeshBuilder.CreateBox('backDoorway-right', { 
+    const backDoorwayRight = MeshBuilder.CreateBox(`backDoorway-right-${generateUUID()}`, { 
       width: WALL_THICKNESS, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_SPACING, 
@@ -251,7 +255,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     backDoorwayRight.material = grayMaterial;
     doorwayPanels.push(backDoorwayRight);
     
-    const backDoorwayTop = MeshBuilder.CreateBox('backDoorway-top', { 
+    const backDoorwayTop = MeshBuilder.CreateBox(`backDoorway-top-${generateUUID()}`, { 
       width: DOORWAY_WIDTH, 
       height: WALL_THICKNESS, 
       depth: WALL_SPACING, 
@@ -260,7 +264,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     backDoorwayTop.material = grayMaterial;
     doorwayPanels.push(backDoorwayTop);
     
-    const backDoorwayBottom = MeshBuilder.CreateBox('backDoorway-bottom', { 
+    const backDoorwayBottom = MeshBuilder.CreateBox(`backDoorway-bottom-${generateUUID()}`, { 
       width: DOORWAY_WIDTH, 
       height: WALL_THICKNESS, 
       depth: WALL_SPACING, 
@@ -269,7 +273,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     backDoorwayBottom.material = grayMaterial;
     doorwayPanels.push(backDoorwayBottom);
   } else {
-    const backWall = MeshBuilder.CreateBox('backWall', { 
+    const backWall = MeshBuilder.CreateBox(`backWall-${generateUUID()}`, { 
       width: config.width, 
       height: config.height, 
       depth: WALL_THICKNESS, 
@@ -290,7 +294,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
     
     if (topWallHeight > 0) {
-      const leftTopWall = MeshBuilder.CreateBox('leftWall-top', { 
+      const leftTopWall = MeshBuilder.CreateBox(`leftWall-top-${generateUUID()}`, { 
         width: WALL_THICKNESS, 
         height: topWallHeight, 
         depth: config.depth, 
@@ -307,7 +311,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     }
     
     if (sideDepth > 0) {
-      const leftFrontWall = MeshBuilder.CreateBox('leftWall-front', { 
+      const leftFrontWall = MeshBuilder.CreateBox(`leftWall-front-${generateUUID()}`, { 
         width: WALL_THICKNESS, 
         height: DOORWAY_HEIGHT, 
         depth: sideDepth, 
@@ -322,7 +326,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       leftFrontWall.material = leftFrontMaterial;
       walls.push(leftFrontWall);
       
-      const leftBackWall = MeshBuilder.CreateBox('leftWall-back', { 
+      const leftBackWall = MeshBuilder.CreateBox(`leftWall-back-${generateUUID()}`, { 
         width: WALL_THICKNESS, 
         height: DOORWAY_HEIGHT, 
         depth: sideDepth, 
@@ -338,7 +342,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       walls.push(leftBackWall);
     }
     
-    const leftDoorwayFront = MeshBuilder.CreateBox('leftDoorway-front', { 
+    const leftDoorwayFront = MeshBuilder.CreateBox(`leftDoorway-front-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_THICKNESS, 
@@ -347,7 +351,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     leftDoorwayFront.material = grayMaterial;
     doorwayPanels.push(leftDoorwayFront);
     
-    const leftDoorwayBack = MeshBuilder.CreateBox('leftDoorway-back', { 
+    const leftDoorwayBack = MeshBuilder.CreateBox(`leftDoorway-back-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_THICKNESS, 
@@ -356,7 +360,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     leftDoorwayBack.material = grayMaterial;
     doorwayPanels.push(leftDoorwayBack);
     
-    const leftDoorwayTop = MeshBuilder.CreateBox('leftDoorway-top', { 
+    const leftDoorwayTop = MeshBuilder.CreateBox(`leftDoorway-top-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: WALL_THICKNESS, 
       depth: DOORWAY_WIDTH, 
@@ -365,7 +369,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     leftDoorwayTop.material = grayMaterial;
     doorwayPanels.push(leftDoorwayTop);
     
-    const leftDoorwayBottom = MeshBuilder.CreateBox('leftDoorway-bottom', { 
+    const leftDoorwayBottom = MeshBuilder.CreateBox(`leftDoorway-bottom-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: WALL_THICKNESS, 
       depth: DOORWAY_WIDTH, 
@@ -374,7 +378,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     leftDoorwayBottom.material = grayMaterial;
     doorwayPanels.push(leftDoorwayBottom);
   } else {
-    const leftWall = MeshBuilder.CreateBox('leftWall', { 
+    const leftWall = MeshBuilder.CreateBox(`leftWall-${generateUUID()}`, { 
       width: WALL_THICKNESS, 
       height: config.height, 
       depth: config.depth, 
@@ -395,7 +399,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     const sideDepth = (config.depth - DOORWAY_WIDTH) / 2;
     
     if (topWallHeight > 0) {
-      const rightTopWall = MeshBuilder.CreateBox('rightWall-top', { 
+      const rightTopWall = MeshBuilder.CreateBox(`rightWall-top-${generateUUID()}`, { 
         width: WALL_THICKNESS, 
         height: topWallHeight, 
         depth: config.depth, 
@@ -412,7 +416,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     }
     
     if (sideDepth > 0) {
-      const rightFrontWall = MeshBuilder.CreateBox('rightWall-front', { 
+      const rightFrontWall = MeshBuilder.CreateBox(`rightWall-front-${generateUUID()}`, { 
         width: WALL_THICKNESS, 
         height: DOORWAY_HEIGHT, 
         depth: sideDepth, 
@@ -427,7 +431,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       rightFrontWall.material = rightFrontMaterial;
       walls.push(rightFrontWall);
       
-      const rightBackWall = MeshBuilder.CreateBox('rightWall-back', { 
+      const rightBackWall = MeshBuilder.CreateBox(`rightWall-back-${generateUUID()}`, { 
         width: WALL_THICKNESS, 
         height: DOORWAY_HEIGHT, 
         depth: sideDepth, 
@@ -443,7 +447,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
       walls.push(rightBackWall);
     }
     
-    const rightDoorwayFront = MeshBuilder.CreateBox('rightDoorway-front', { 
+    const rightDoorwayFront = MeshBuilder.CreateBox(`rightDoorway-front-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_THICKNESS, 
@@ -452,7 +456,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     rightDoorwayFront.material = grayMaterial;
     doorwayPanels.push(rightDoorwayFront);
     
-    const rightDoorwayBack = MeshBuilder.CreateBox('rightDoorway-back', { 
+    const rightDoorwayBack = MeshBuilder.CreateBox(`rightDoorway-back-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: DOORWAY_HEIGHT, 
       depth: WALL_THICKNESS, 
@@ -461,7 +465,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     rightDoorwayBack.material = grayMaterial;
     doorwayPanels.push(rightDoorwayBack);
     
-    const rightDoorwayTop = MeshBuilder.CreateBox('rightDoorway-top', { 
+    const rightDoorwayTop = MeshBuilder.CreateBox(`rightDoorway-top-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: WALL_THICKNESS, 
       depth: DOORWAY_WIDTH, 
@@ -470,7 +474,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     rightDoorwayTop.material = grayMaterial;
     doorwayPanels.push(rightDoorwayTop);
     
-    const rightDoorwayBottom = MeshBuilder.CreateBox('rightDoorway-bottom', { 
+    const rightDoorwayBottom = MeshBuilder.CreateBox(`rightDoorway-bottom-${generateUUID()}`, { 
       width: WALL_SPACING, 
       height: WALL_THICKNESS, 
       depth: DOORWAY_WIDTH, 
@@ -479,7 +483,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     rightDoorwayBottom.material = grayMaterial;
     doorwayPanels.push(rightDoorwayBottom);
   } else {
-    const rightWall = MeshBuilder.CreateBox('rightWall', { 
+    const rightWall = MeshBuilder.CreateBox(`rightWall-${generateUUID()}`, { 
       width: WALL_THICKNESS, 
       height: config.height, 
       depth: config.depth, 
