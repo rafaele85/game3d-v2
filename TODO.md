@@ -111,14 +111,37 @@
 - [x] Ensure doorways remain functional for player movement
 - [x] Test: No visible gaps between walls, doorways still work for transitions
 
-## Iteration 12: Texture Implementation for Walls and Surfaces
+## Iteration 12: Texture Implementation for Walls and Surfaces ✅
 **Goal**: Add texture loading and rendering system for walls, floors, and ceilings
 
-- [ ] Create texture loading system with proper asset management
-- [ ] Add texture configuration to room definitions
-- [ ] Apply textures to walls, floors, and ceilings
+- [x] Create texture loading system with proper asset management
+- [x] Add texture configuration to room definitions
+- [x] Apply textures to walls, floors, and ceilings
+- [x] Test: Rooms display with textures instead of solid colors
+
+## Iteration 13: Implement Static Scene Objects
+**Goal**: Add basic scene object system with NPC support
+
+- [ ] Add a new supported scene object type "npc"
+- [ ] For now we will just allow one optional npc object to be added to a room
+- [ ] Hard code this object to look like a 1-meter wide red sphere that is located at the center of the room at height 2 meters
+- [ ] Add a NPC object to main hall
+
+## Iteration 14: Enhanced Scene Objects
+**Goal**: Expand scene object system with more object types and positioning
+
+- [ ] Add support for multiple scene objects per room
+- [ ] Add configurable positioning for scene objects
+- [ ] Add basic object types (decorative items, furniture)
+- [ ] Test: Multiple objects can be placed in rooms
+
+## Iteration 15: Texture Scaling and Optimization
+**Goal**: Improve texture system with proper scaling and performance
+
 - [ ] Ensure textures scale properly with room dimensions
-- [ ] Test: Rooms display with textures instead of solid colors
+- [ ] Optimize texture loading and memory usage
+- [ ] Add texture caching system
+- [ ] Test: Textures display correctly at different room sizes
 
 ## Future Iterations (V1)
 - Create single shared walls between adjacent rooms instead of two overlapping walls

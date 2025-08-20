@@ -141,6 +141,9 @@ const LEVEL_CONFIG: LevelConfig = {
           relativeCoordinates: { x: 8, y: 0 },
           label: 'MH R 80',
         },
+        {
+          type: 'npc',
+        },
       ],
     },
     {

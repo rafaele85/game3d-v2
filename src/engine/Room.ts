@@ -1,17 +1,17 @@
 import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, DynamicTexture } from '@babylonjs/core';
 import { createLights } from './Light.js';
-import { TextureConfig, createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
+import { createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
 import { generateUUID } from '../utils/uuid.js';
 import { createSceneObjects } from './SceneObject.js';
+import { RoomConfig } from '../types/RoomConfig.js';
 
 export const WALL_THICKNESS = 0.01;
 export const WALL_SPACING = 0.09;
 export const DOORWAY_WIDTH = 2;
 export const DOORWAY_HEIGHT = 2.5;
-export const PLAQUE_WIDTH = 1;
-export const PLAQUE_HEIGHT = 0.5;
-export const PLAQUE_THICKNESS = 0.05;
 
+const DYNAMIC_TEXTURE_SIZE = 512;
+const TEXTURE_CENTER_OFFSET = 256;
 
 const createFloorCeiling = (params: { scene: Scene, config: RoomConfig, position: { x: number, y: number, z: number } }) => {
   const { scene, config, position } = params;
@@ -171,7 +171,7 @@ const createFullWall = (params: {
   }
   
   // Create DynamicTexture for walls to allow rotation when needed
-  const dynamicTexture = new DynamicTexture(`wall-${config.name}-${direction}`, { width: 512, height: 512 }, scene);
+  const dynamicTexture = new DynamicTexture(`wall-${config.name}-${direction}`, { width: DYNAMIC_TEXTURE_SIZE, height: DYNAMIC_TEXTURE_SIZE }, scene);
   const context = dynamicTexture.getContext();
   
   // Load the image from room configuration
@@ -179,11 +179,11 @@ const createFullWall = (params: {
   img.onload = () => {
     // Apply rotation for left and right walls (90 degrees)
     if (direction === 'left' || direction === 'right') {
-      context.translate(256, 256); // Move to center
+      context.translate(TEXTURE_CENTER_OFFSET, TEXTURE_CENTER_OFFSET); // Move to center
       context.rotate(Math.PI / 2); // Rotate 90 degrees
-      context.translate(-256, -256); // Move back
+      context.translate(-TEXTURE_CENTER_OFFSET, -TEXTURE_CENTER_OFFSET); // Move back
     }
-    context.drawImage(img, 0, 0, 512, 512);
+    context.drawImage(img, 0, 0, DYNAMIC_TEXTURE_SIZE, DYNAMIC_TEXTURE_SIZE);
     dynamicTexture.update();
   };
   img.src = config.textureConfig.wallTexture; // Get path from room config
@@ -215,7 +215,7 @@ const createWallSegment = (params: {
   wall.position = position;
   
   // Create DynamicTexture for wall segments to allow rotation when needed
-  const dynamicTexture = new DynamicTexture(`wall-segment-${config.name}-${direction}-${segmentType}`, { width: 512, height: 512 }, scene);
+  const dynamicTexture = new DynamicTexture(`wall-segment-${config.name}-${direction}-${segmentType}`, { width: DYNAMIC_TEXTURE_SIZE, height: DYNAMIC_TEXTURE_SIZE }, scene);
   const context = dynamicTexture.getContext();
   
   // Load the image from room configuration
@@ -223,11 +223,11 @@ const createWallSegment = (params: {
   img.onload = () => {
     // Apply rotation for left and right wall segments (90 degrees)
     if (direction === 'left' || direction === 'right') {
-      context.translate(256, 256); // Move to center
+      context.translate(TEXTURE_CENTER_OFFSET, TEXTURE_CENTER_OFFSET); // Move to center
       context.rotate(Math.PI / 2); // Rotate 90 degrees
-      context.translate(-256, -256); // Move back
+      context.translate(-TEXTURE_CENTER_OFFSET, -TEXTURE_CENTER_OFFSET); // Move back
     }
-    context.drawImage(img, 0, 0, 512, 512);
+    context.drawImage(img, 0, 0, DYNAMIC_TEXTURE_SIZE, DYNAMIC_TEXTURE_SIZE);
     dynamicTexture.update();
   };
   img.src = config.textureConfig.wallTexture; // Get path from room config
@@ -438,42 +438,7 @@ const createAllWalls = (params: { scene: Scene, config: RoomConfig, position: { 
   return { walls, doorwayPanels };
 };
 
-type LightConfig = {
-  relativeDirection: {
-    x: number,
-    y: number,
-    z: number,
-  },
-};
-
-type RelativePosition = {
-  previousRoom: string,
-  direction: 'front' | 'back' | 'left' | 'right',
-};
-
-type PlaqueConfig = {
-  type: 'plaque',
-  wall: 'front' | 'back' | 'left' | 'right',
-  relativeCoordinates: {
-    x: number,
-    y: number,
-  },
-  label: string,
-};
-
-export type SceneObjectConfig = PlaqueConfig;
-
-export type RoomConfig = {
-  name: string,
-  width: number,
-  depth: number,
-  height: number,
-  positionRelative: RelativePosition,
-  lights: LightConfig[],
-  textureConfig: TextureConfig,
-  doorways: ('front' | 'back' | 'left' | 'right')[],
-  sceneObjects: SceneObjectConfig[],
-};
+export type { RoomConfig } from '../types/RoomConfig.js';
 
 type RoomMeshes = {
   floor: Mesh,
