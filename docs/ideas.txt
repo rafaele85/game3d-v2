@@ -1,0 +1,59 @@
+createTexturedMaterial - uuid suffix
+
+Let's refactor the logic of createDoorwayPanels:
+(1)directionConfigs  leftRightSize and topBottomSize seem to be redundant as only one of these sizes is used. 
+Replace these 2 fields with single size field which populate accordingly depending on direction
+(2) directionConfigs fields leftPos, topPos, etc.
+Replace them with single pos field which populate accordingly depending on direction
+(3) Instead of repeating 4 times the same code for creating 4 panels, create them from the map of all 4 directions in a loop 
+Use directionConfig keys to generate mesh names
+
+
+
+
+createWallSegments is too big, split it to use smaller reusable functions
+create reusable function createTopSegment
+Analyze the repetitive code that creates side segments , see if this code can be simplified 
+
+createFullWall - check if wallConfigs front/back are exactly the same and left/right are exactly the same?
+If they are exactly the same, they need to be mirrored.
+Rotate back and left 180 degrees around Y axis
+
+
+no default exports (except for the cases when the framework requires default exports)
+
+no implicit any
+no explicit any (use specific type annotations)
+
+prevent typecasting (explicit or implicit via annotated function return type)
+prevent type annotation: function return types, types of arguments in map/reduce/find/foreach 
+
+socket.on - use generic parameter not to make callback data type unknown
+check where we have unknown and replace with concrete type
+
+refactor Home.tsx -- too much logic
+q: what is issues array on 
+
+
+
+
+Test Continue button in win and lose modals to make sure it takes the user back to lobby for new game
+ - ? Question answering: Still using hardcoded question-answer mappings
+  - ? Question validation: Using hardcoded patterns instead of LLM
+
+
+
+Remove mock data
+mockRoom
+
+
+remove .js extension from imports
+
+Implement doors
+
+make texture repeat instead of scale
+
+
+
+Issue: response is refreshed on the frontend with delay of 10-30 seconds delay after receiving response to the question from LLM
+

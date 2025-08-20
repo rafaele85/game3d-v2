@@ -1,0 +1,24 @@
+{
+  "cellSize": [
+    1024,
+    1024
+  ],
+  "order": [
+    "front",
+    "front34R",
+    "right",
+    "rear",
+    "left",
+    "front34L"
+  ],
+  "cells": {
+    "front": 0,
+    "front34R": 1,
+    "right": 2,
+    "rear": 3,
+    "left": 4,
+    "front34L": 5
+  },
+  "inDir": "j:\\work\\projects\\2025\\doom\\game3d-claude\\public\\textures\\cacodemon\\in",
+  "outAtlas": "j:\\work\\projects\\2025\\doom\\game3d-claude\\public\\textures\\cacodemon\\out\\caco6.png"
+}
