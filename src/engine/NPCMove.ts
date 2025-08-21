@@ -7,6 +7,8 @@ const CONSTANT_SPEED = 2.0; // meters per second
 const ACCELERATION_RATE = MAX_SPEED / ACCELERATION_TIME; // 60 m/s²
 const DECELERATION_RATE = (MAX_SPEED - CONSTANT_SPEED) / DECELERATION_TIME; // 26 m/s²
 const COLLISION_WAIT_TIME = 0.5; // seconds
+const MIN_MOVE_DURATION = 1.0; // minimum move duration in seconds
+const MAX_MOVE_DURATION = 5.0; // maximum move duration in seconds
 const MILLISECONDS_PER_SECOND = 1000;
 const ROTATION_180_DEGREES = Math.PI;
 const ROTATION_90_DEGREES = Math.PI / 2;
@@ -23,6 +25,8 @@ type NPCMovementState = {
   movementStartTime: number, // timestamp when movement started
   currentSpeed: number, // current speed in m/s
   movementPhase: 'accelerating' | 'decelerating' | 'constant', // current movement phase
+  moveDuration: number, // duration for current movement in seconds
+  moveEndTime: number, // timestamp when current movement should end
 };
 
 export type MovingNPC = {
@@ -49,6 +53,11 @@ const pickRandomDirection = (): Direction => {
   const directions: Direction[] = ['front', 'back', 'left', 'right'];
   const randomIndex = Math.floor(Math.random() * directions.length);
   return directions[randomIndex] as Direction;
+};
+
+const generateRandomMoveDuration = (): number => {
+  const randomDuration = MIN_MOVE_DURATION + Math.random() * (MAX_MOVE_DURATION - MIN_MOVE_DURATION);
+  return randomDuration;
 };
 
 type RoomBounds = {
@@ -87,6 +96,8 @@ const initializeMovementState = (initialDirection: Direction): NPCMovementState 
   movementStartTime: 0,
   currentSpeed: 0,
   movementPhase: 'accelerating',
+  moveDuration: 0,
+  moveEndTime: 0,
 });
 
 type CreateMovingNPCParams = {
@@ -111,15 +122,18 @@ export const createMovingNPC = (params: CreateMovingNPCParams): MovingNPC => ({
 
 const startNewMovementCycle = (npc: MovingNPC): void => {
   if (npc.moveStrategy === 'random') {
-    // Pick random direction to face
+    // Pick random direction to face and random duration
     const newDirection = pickRandomDirection();
+    const moveDuration = generateRandomMoveDuration();
+    
     npc.movementState.currentDirection = newDirection;
     npc.movementState.targetRotation = getDirectionRotation(newDirection);
     npc.movementState.isRotating = true;
     npc.movementState.isMoving = false;
+    npc.movementState.moveDuration = moveDuration;
     
     // eslint-disable-next-line no-console
-    console.log(`🎯 NPC starting new cycle: facing=${newDirection}`);
+    console.log(`🎯 NPC starting new cycle: facing=${newDirection}, duration=${moveDuration.toFixed(1)}s`);
   }
 };
 
@@ -151,6 +165,7 @@ const updateRotation = (npc: MovingNPC, deltaTime: number): void => {
     npc.movementState.isRotating = false;
     npc.movementState.isMoving = true;
     npc.movementState.movementStartTime = Date.now();
+    npc.movementState.moveEndTime = Date.now() + npc.movementState.moveDuration * MILLISECONDS_PER_SECOND;
     npc.movementState.currentSpeed = 0;
     npc.movementState.movementPhase = 'accelerating';
   } else {
@@ -164,9 +179,28 @@ type UpdateMovementParams = {
   deltaTime: number,
 };
 
+const checkMoveDurationExpired = (npc: MovingNPC): boolean => {
+  const now = Date.now();
+  return now >= npc.movementState.moveEndTime;
+};
+
 const updateMovement = (params: UpdateMovementParams): void => {
   const { npc, deltaTime } = params;
   if (!npc.movementState.isMoving) {
+    return;
+  }
+  
+  // Check if move duration has expired
+  if (checkMoveDurationExpired(npc)) {
+    // Duration expired - start new movement cycle
+    npc.movementState.isMoving = false;
+    npc.movementState.movementPhase = 'accelerating';
+    npc.movementState.currentSpeed = 0;
+    
+    // eslint-disable-next-line no-console
+    console.log('⏱️ NPC move duration expired, starting new cycle');
+    
+    startNewMovementCycle(npc);
     return;
   }
   
@@ -213,14 +247,14 @@ const updateMovement = (params: UpdateMovementParams): void => {
   });
   
   if (hasCollision) {
-    // Reset movement state and wait
+    // Collision detected - reset movement state and start new cycle after brief wait
     npc.movementState.isMoving = false;
     npc.movementState.movementPhase = 'accelerating';
     npc.movementState.currentSpeed = 0;
     npc.movementState.waitUntil = Date.now() + COLLISION_WAIT_TIME * MILLISECONDS_PER_SECOND;
     
     // eslint-disable-next-line no-console
-    console.log('🚧 NPC collision detected, waiting 0.5s');
+    console.log('🚧 NPC collision detected, waiting 0.5s then choosing new direction');
   } else {
     // Move to new position
     npc.root.position = newPosition;
