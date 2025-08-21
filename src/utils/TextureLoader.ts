@@ -1,4 +1,5 @@
 import { Scene, Texture, StandardMaterial, Color3 } from '@babylonjs/core';
+import { setupWorldGridTexture } from './WorldGridUV.js';
 
 export type TextureConfig = {
   wallTexture: string,
@@ -14,6 +15,10 @@ const loadTexture = (scene: Scene, path: string): Texture => {
   }
   
   const texture = new Texture(path, scene);
+  
+  // Apply world-grid texture settings for proper tiling
+  setupWorldGridTexture(texture);
+  
   textureCache.set(path, texture);
   return texture;
 };

@@ -1,0 +1,70 @@
+
+
+
+
+
+
+
+
+
+function createHexImpostor(scene, atlasUrl, opts = {}) {
+  const height = opts.height ?? 1.8;
+  const radius = opts.radius ?? 0.55;
+
+  const root = new BABYLON.TransformNode("caco_hex_root", scene);
+
+  const atlas = new BABYLON.Texture(atlasUrl, scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
+  atlas.hasAlpha = true;
+  atlas.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
+  atlas.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+
+  const names = ["front", "front34R", "right", "rear", "front34L", "left"];
+  const indexByName = { front:0, front34R:1, right:2, rear:3, front34L:4, left:5 };
+
+  const faces = [];
+  for (let i = 0; i < 6; i++) {
+    const theta = i * (Math.PI * 2 / 6);
+    const face = BABYLON.MeshBuilder.CreatePlane(`caco_face_${names[i]}`, { width: 0.001, height }, scene);
+    face.position = new BABYLON.Vector3(Math.cos(theta) * radius, height * 0.5, Math.sin(theta) * radius);
+    face.rotation = new BABYLON.Vector3(0, theta + Math.PI / 2, 0);
+    face.setParent(root);
+
+    const mat = new BABYLON.StandardMaterial(`caco_mat_${names[i]}`, scene);
+    const tex = atlas.clone();
+    tex.uScale = 1 / 6;
+    tex.vScale = 1;
+    tex.uOffset = indexByName[names[i]] * (1 / 6);
+
+    mat.diffuseTexture = tex;
+    mat.useAlphaFromDiffuseTexture = true;
+    mat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
+    mat.specularColor = BABYLON.Color3.Black();
+
+    face.material = mat;
+    faces.push(face);
+  }
+  return { root, faces };
+}
+
+
+
+// USAGE
+// build it
+const { root, faces } = createHexImpostor(scene, "/textures/caco6.png", { height: 1.8, radius: 0.55 });
+
+// position/rotate the WHOLE impostor via the root
+root.position.set(0, 0, 4);
+root.rotation.y = 0; // yaw so "front" faces the way you want
+
+// optional: make it pickable / add to shadows / add collider
+faces.forEach(f => {
+  f.isPickable = true;
+  shadowGenerator.addShadowCaster(f);
+});
+// simple invisible collider
+const coll = BABYLON.MeshBuilder.CreateCylinder("caco_col", { height: 1.8, diameter: 1.0 }, scene);
+coll.isVisible = false;
+coll.parent = root;
+
+// later cleanup
+root.dispose(true); // true = dispose children too

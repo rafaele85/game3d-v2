@@ -1,0 +1,58 @@
+Now the texture looks good on front and rear walls, including the strip above the doorways. 
+BUT, left and right walls has the same texture messed up, the brick shapes are all turned into straight horizontal lines
+
+That symptom (on the left/right walls the bricks collapse into straight horizontal lines) means your U coordinate is constant on those walls. Classic cause:
+
+For walls whose outward normal is ±X, you accidentally computed U from world X.
+But at an X-facing wall, world X is (nearly) constant across the face, so U becomes constant ? only V (from Y) varies ? the texture collapses into horizontal bands.
+
+Quick fix (the rule to remember)
+
+Walls facing ±Z ? U = world X / tileMeters, V = world Y / tileMeters.
+
+Walls facing ±X ? U = world Z / tileMeters, V = world Y / tileMeters.
+
+If you already intended that, then your facing label is wrong for the left/right walls (e.g., you passed "Z+"/"Z-" by mistake). Make sure:
+
+left wall ? "X-" (usually),
+
+right wall ? "X+" (usually).
+
+Fast sanity checks
+
+Print world-space ranges for a problematic wall:
+
+If it’s truly an X-facing wall, you should see X range ˜ 0, Z range ˜ wall width.
+
+If X range ˜ 0 and you used X for U, that’s the bug.
+
+Recompute world transform before sampling:
+
+Call computeWorldMatrix(true) and transform vertices to world.
+If you used local positions without the world transform, rotations (±90° about Y) will throw the mapping off.
+
+Verify wrap + filters:
+
+Base color texture must be REPEAT on U/V.
+
+Filtering (trilinear + anisotropy) won’t cause the banding, but helps you see the pattern clearly.
+
+Auto-detect facing (optional, avoids mislabels):
+
+Transform the wall’s local normal to world space.
+
+If |nx| > |nz| ? treat as ±X wall (use world Z for U).
+
+Else ? ±Z wall (use world X for U).
+
+Use the sign of nx/nz only for optional mirroring, not for axis choice.
+
+Other less common culprits
+
+Didn’t transform to world space (used local positions): on rotated planes, your “axis” choice becomes wrong.
+
+Parent moved/rotated after mapping: re-apply UVs after all final transforms.
+
+Non-uniform scale still active: bake transforms or re-compute UVs after scaling.
+
+Fix the U-axis selection (or the facing you pass), re-apply the UVs, and those left/right walls will render bricks properly instead of horizontal bands.

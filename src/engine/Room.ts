@@ -1,6 +1,7 @@
-import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, DynamicTexture, Node } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, Node } from '@babylonjs/core';
 import { createLights } from './Light.js';
 import { createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
+import { applyRoomWallUVs, DEFAULT_TILE_METERS, DEFAULT_ORIGIN } from '../utils/WorldGridUV.js';
 import { generateUUID } from '../utils/uuid.js';
 import { createSceneObjects } from './SceneObject.js';
 import { RoomConfig } from '../types/RoomConfig.js';
@@ -9,9 +10,6 @@ export const WALL_THICKNESS = 0.01;
 export const WALL_SPACING = 0.09;
 export const DOORWAY_WIDTH = 2;
 export const DOORWAY_HEIGHT = 2.5;
-
-const DYNAMIC_TEXTURE_SIZE = 512;
-const TEXTURE_CENTER_OFFSET = 256;
 
 const createFloorCeiling = (params: { scene: Scene, config: RoomConfig, position: { x: number, y: number, z: number } }) => {
   const { scene, config, position } = params;
@@ -165,36 +163,20 @@ const createFullWall = (params: {
   const wall = MeshBuilder.CreateBox(`${direction}Wall-${generateUUID()}`, wallConfig.size, scene);
   wall.position = wallConfig.pos;
   
-  // Rotate back and left walls 180 degrees around Y axis for proper texture mirroring
-  if (direction === 'back' || direction === 'left') {
-    wall.rotation.y = Math.PI;
-  }
+  // Apply world-grid UV mapping for consistent texel density
+  applyRoomWallUVs({
+    mesh: wall,
+    tileMeters: DEFAULT_TILE_METERS,
+    origin: DEFAULT_ORIGIN,
+  });
   
-  // Create DynamicTexture for walls to allow rotation when needed
-  const dynamicTexture = new DynamicTexture(`wall-${config.name}-${direction}`, { width: DYNAMIC_TEXTURE_SIZE, height: DYNAMIC_TEXTURE_SIZE }, scene);
-  const context = dynamicTexture.getContext();
-  
-  // Load the image from room configuration
-  const img = new Image();
-  img.onload = () => {
-    // Apply rotation for left and right walls (90 degrees)
-    if (direction === 'left' || direction === 'right') {
-      context.translate(TEXTURE_CENTER_OFFSET, TEXTURE_CENTER_OFFSET); // Move to center
-      context.rotate(Math.PI / 2); // Rotate 90 degrees
-      context.translate(-TEXTURE_CENTER_OFFSET, -TEXTURE_CENTER_OFFSET); // Move back
-    }
-    context.drawImage(img, 0, 0, DYNAMIC_TEXTURE_SIZE, DYNAMIC_TEXTURE_SIZE);
-    dynamicTexture.update();
-  };
-  img.src = config.textureConfig.wallTexture; // Get path from room config
-  
+  // Create material with proper texture
   const material = createTexturedMaterial({
     scene,
     name: `${config.name}-${direction}`,
     textureConfig: config.textureConfig,
     surfaceType: 'wall',
   });
-  material.diffuseTexture = dynamicTexture; // Use our dynamic texture instead
   
   wall.material = material;
   
@@ -214,31 +196,20 @@ const createWallSegment = (params: {
   const wall = MeshBuilder.CreateBox(`${direction}Wall-${segmentType}-${generateUUID()}`, size, scene);
   wall.position = position;
   
-  // Create DynamicTexture for wall segments to allow rotation when needed
-  const dynamicTexture = new DynamicTexture(`wall-segment-${config.name}-${direction}-${segmentType}`, { width: DYNAMIC_TEXTURE_SIZE, height: DYNAMIC_TEXTURE_SIZE }, scene);
-  const context = dynamicTexture.getContext();
+  // Apply world-grid UV mapping for consistent texel density
+  applyRoomWallUVs({
+    mesh: wall,
+    tileMeters: DEFAULT_TILE_METERS,
+    origin: DEFAULT_ORIGIN,
+  });
   
-  // Load the image from room configuration
-  const img = new Image();
-  img.onload = () => {
-    // Apply rotation for left and right wall segments (90 degrees)
-    if (direction === 'left' || direction === 'right') {
-      context.translate(TEXTURE_CENTER_OFFSET, TEXTURE_CENTER_OFFSET); // Move to center
-      context.rotate(Math.PI / 2); // Rotate 90 degrees
-      context.translate(-TEXTURE_CENTER_OFFSET, -TEXTURE_CENTER_OFFSET); // Move back
-    }
-    context.drawImage(img, 0, 0, DYNAMIC_TEXTURE_SIZE, DYNAMIC_TEXTURE_SIZE);
-    dynamicTexture.update();
-  };
-  img.src = config.textureConfig.wallTexture; // Get path from room config
-  
+  // Create material with proper texture
   const material = createTexturedMaterial({
     scene,
     name: `${config.name}-${direction}-${segmentType}`,
     textureConfig: config.textureConfig,
     surfaceType: 'wall',
   });
-  material.diffuseTexture = dynamicTexture; // Use our dynamic texture instead
   
   wall.material = material;
   
@@ -287,11 +258,6 @@ const createTopSegment = (params: {
     size: segmentConfig.size,
     position: segmentConfig.pos,
   });
-  
-  // Rotate back and left segments 180 degrees around Y axis for proper texture mirroring
-  if (direction === 'back' || direction === 'left') {
-    topSegment.rotation.y = Math.PI;
-  }
   
   return topSegment;
 };
@@ -378,11 +344,6 @@ const createSideSegments = (params: {
       size: segmentConfig.size,
       position: segmentConfig.pos,
     });
-    
-    // Rotate back and left segments 180 degrees around Y axis for proper texture mirroring
-    if (direction === 'back' || direction === 'left') {
-      wall.rotation.y = Math.PI;
-    }
     
     segments.push(wall);
   }
