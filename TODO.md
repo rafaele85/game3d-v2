@@ -128,7 +128,41 @@
 - [x] Add a NPC object to main hall
 - [x] Implement hard-coded basic sprites for npc
 
-## Iteration 14: Enhanced Scene Objects
+## Iteration 13.1: Enhanced NPC System with Movement and AI ✅
+**Goal**: Implement moving NPCs with AI strategies and collision detection
+
+- [x] Replace static red sphere NPCs with 3D mesh-based NPCs using glb files
+- [x] Implement NPC movement system with random and runTowardsPlayer strategies
+- [x] Add collision detection for NPCs within room boundaries
+- [x] Implement room-based proximity detection for player targeting
+- [x] Add NPC orientation system (front, back, left, right)
+- [x] Optimize NPC rotation performance (remove while loops)
+- [x] Fix player room transition tracking for accurate proximity detection
+- [x] Add multiple NPC types (svinotavr, cacodemon) with different behaviors
+- [x] Implement configurable NPC height scaling system
+- [x] Test: NPCs move realistically, target players appropriately, and scale correctly
+
+## Iteration 14: Player Body Mesh Implementation
+**Goal**: Add visible player body mesh that other players can see
+
+- [ ] Create player body mesh system with configurable appearance
+- [ ] Add player body rendering (visible to other players, not self)
+- [ ] Implement player body positioning and orientation tracking
+- [ ] Add player body mesh to scene when multiple players are present
+- [ ] Test: Player body mesh displays correctly and follows player movement
+
+## Iteration 15: Multiplayer Implementation with WebRTC UDP
+**Goal**: Implement real-time multiplayer with low-latency UDP-like communication
+
+- [ ] Add WebRTC DataChannel dependencies for peer-to-peer UDP-like communication
+- [ ] Implement signaling server for WebRTC connection establishment
+- [ ] Create unreliable DataChannel for real-time position broadcasting (NPCs/players)
+- [ ] Add reliable DataChannel for critical game events (join/leave/room transitions)
+- [ ] Implement client-side game state synchronization
+- [ ] Add player position broadcasting with minimal latency
+- [ ] Test: Multiple players see each other with low-latency movement, NPCs synchronized
+
+## Iteration 16: Enhanced Scene Objects
 **Goal**: Expand scene object system with more object types and positioning
 
 - [ ] Add support for multiple scene objects per room
@@ -136,7 +170,7 @@
 - [ ] Add basic object types (decorative items, furniture)
 - [ ] Test: Multiple objects can be placed in rooms
 
-## Iteration 15: Texture Scaling and Optimization
+## Iteration 17: Texture Scaling and Optimization
 **Goal**: Improve texture system with proper scaling and performance
 
 - [ ] Ensure textures scale properly with room dimensions
@@ -146,17 +180,17 @@
 
 ## Future Iterations (V1)
 - Create single shared walls between adjacent rooms instead of two overlapping walls
-- Update player.currentRoom when player moves from room to room
+- [x] Update player.currentRoom when player moves from room to room
 - Implement NPC room transition detection through doorways
-- Texture loading and application
+- [x] Texture loading and application
 - Door system and room connections
 - Improved lighting system
 - Level loading from JSON files
 
 ## Future Iterations (V2)
-- NPC system architecture
+- [x] NPC system architecture
 - Animation system
-- AI pathfinding
+- [x] AI pathfinding
 - 5 peaceful NPC types
 
 ## Future Iterations (V3)
