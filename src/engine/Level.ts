@@ -46,18 +46,16 @@ const calculateAbsolutePosition = (roomConfig: RoomConfig, roomsMap: Map<string,
   return { x: newX, y: anchorPosition.y, z: newZ };
 };
 
-export const createLevel = async ({ scene, config }: CreateLevelParams): Promise<Level> => {
+export const createLevel = ({ scene, config }: CreateLevelParams): Level => {
   const roomsMap = new Map<string, RoomConfig>();
   config.rooms.forEach((roomConfig) => {
     roomsMap.set(roomConfig.name, roomConfig);
   });
   
   const rooms: Room[] = [];
-  // eslint-disable-next-line no-await-in-loop
   for (const roomConfig of config.rooms) {
     const position = calculateAbsolutePosition(roomConfig, roomsMap);
-    // eslint-disable-next-line no-await-in-loop
-    const room = await createRoom({ scene, config: roomConfig, position });
+    const room = createRoom({ scene, config: roomConfig, position });
     rooms.push(room);
   }
   

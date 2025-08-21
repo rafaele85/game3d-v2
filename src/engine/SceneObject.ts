@@ -3,11 +3,11 @@ import { RoomConfig } from '../types/RoomConfig.js';
 import { createPlaque } from './Plaque.js';
 import { createNPC } from './NPC.js';
 
-export const createSceneObjects = async (params: {
+export const createSceneObjects = (params: {
   scene: Scene,
   config: RoomConfig,
   roomCenterPosition: { x: number, y: number, z: number },
-}): Promise<Node[]> => {
+}): Node[] => {
   const { scene, config, roomCenterPosition } = params;
   const objects: Node[] = [];
   
@@ -18,7 +18,6 @@ export const createSceneObjects = async (params: {
   // eslint-disable-next-line no-console
   console.log(`🎨 Scene objects count: ${config.sceneObjects.length}`);
   
-  // eslint-disable-next-line no-await-in-loop
   for (const objectConfig of config.sceneObjects) {
     if (objectConfig.type === 'plaque') {
       const plaque = createPlaque({ scene, config, roomCenterPosition, plaqueConfig: objectConfig });
@@ -26,8 +25,13 @@ export const createSceneObjects = async (params: {
     } else if (objectConfig.type === 'npc') {
       // eslint-disable-next-line no-console
       console.log('👹 Creating NPC...');
-      // eslint-disable-next-line no-await-in-loop
-      const npc = await createNPC({ scene, roomCenterPosition });
+      const npc = createNPC({
+        scene,
+        roomCenterPosition,
+        meshFile: objectConfig.meshFile,
+        position: objectConfig.position,
+        orientation: objectConfig.orientation,
+      });
       objects.push(npc);
       // eslint-disable-next-line no-console
       console.log('👹 Added NPC to scene objects');

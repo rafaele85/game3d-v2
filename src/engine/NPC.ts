@@ -1,47 +1,77 @@
 import { Scene, Vector3, TransformNode, MeshBuilder } from '@babylonjs/core';
-import { SceneLoader } from '@babylonjs/core/Loading/sceneLoader.js';
-import '@babylonjs/loaders/glTF/2.0/glTFLoader.js';
+import { createMeshInstances } from '../utils/MeshCache.js';
 import { generateUUID } from '../utils/uuid.js';
 
 export const NPC_HEIGHT = 1.1;
-const NPC_Y_POS = 0;
 const COLLIDER_DIAMETER = 1.0;
-const GLB_ROOT_URL = '/meshes/';
-const GLB_FILENAME = 'svinotavr.glb';
+const ROTATION_180_DEGREES = Math.PI;
+const ROTATION_90_DEGREES = Math.PI / 2;
+const ROTATION_NEGATIVE_90_DEGREES = -Math.PI / 2;
 
-export const createNPC = async (params: {
+export const createNPC = (params: {
   scene: Scene,
   roomCenterPosition: { x: number, y: number, z: number },
-}): Promise<TransformNode> => {
-  const { scene, roomCenterPosition } = params;
+  meshFile: string,
+  position: { x: number, z: number, y: number },
+  orientation: 'front' | 'back' | 'left' | 'right',
+}): TransformNode => {
+  const { scene, roomCenterPosition, meshFile, position, orientation } = params;
   
   // eslint-disable-next-line no-console
-  console.log('🎯 Creating NPC at position:', roomCenterPosition);
+  console.log('🎯 Creating NPC with config:', { meshFile, position, orientation });
   
   const root = new TransformNode(`npc-mesh-${generateUUID()}`, scene);
-  root.position = new Vector3(
-    roomCenterPosition.x,
-    roomCenterPosition.y + NPC_Y_POS,
-    roomCenterPosition.z,
+  
+  // Calculate final position: room center + relative offset
+  const finalPosition = new Vector3(
+    roomCenterPosition.x + position.x,
+    roomCenterPosition.y + position.y,
+    roomCenterPosition.z + position.z,
   );
   
   // eslint-disable-next-line no-console
-  console.log('🏠 NPC root position set to:', root.position);
+  console.log('🏠 NPC positioning at:', finalPosition);
   
   // eslint-disable-next-line no-console
-  console.log(`📦 Loading GLB mesh from: ${GLB_ROOT_URL}${GLB_FILENAME}`);
+  console.log(`📦 Creating mesh instances from cache: ${meshFile}`);
   
-  const meshCountBefore = scene.meshes.length;
-  
-  await SceneLoader.AppendAsync(GLB_ROOT_URL, GLB_FILENAME, scene);
+  // Create instances from preloaded cache (synchronous)
+  const meshInstances = createMeshInstances(meshFile);
   
   // eslint-disable-next-line no-console
-  console.log('✅ Loaded meshes from GLB file');
+  console.log(`✅ Created ${meshInstances.length} mesh instances`);
   
-  // Find newly added meshes and parent them to root
-  const newMeshes = scene.meshes.slice(meshCountBefore);
-  for (const mesh of newMeshes) {
+  // Parent all mesh instances to root FIRST
+  for (const mesh of meshInstances) {
+    // eslint-disable-next-line no-console
+    console.log(`📐 Parenting mesh ${mesh.name}`);
     mesh.setParent(root);
+  }
+  
+  // Apply positioning and rotation AFTER parenting
+  root.position = finalPosition;
+  
+  const orientationRotations = {
+    front: 0,                              // No rotation (facing front wall/positive Z)
+    back: ROTATION_180_DEGREES,            // 180 degrees (facing back wall/negative Z)
+    left: ROTATION_90_DEGREES,             // +90 degrees (facing left wall/negative X)
+    right: ROTATION_NEGATIVE_90_DEGREES,   // -90 degrees (facing right wall/positive X)
+  };
+  
+  root.rotation.y = orientationRotations[orientation];
+  
+  // eslint-disable-next-line no-console
+  console.log('🔄 Applied orientation rotation:', orientation, '=', root.rotation.y, 'radians');
+  
+  // Debug: Print absolute world coordinates after all transforms
+  root.computeWorldMatrix(true);
+  // eslint-disable-next-line no-console
+  console.log('🌍 Root node world position:', root.absolutePosition);
+  
+  for (const mesh of meshInstances) {
+    mesh.computeWorldMatrix(true);
+    // eslint-disable-next-line no-console
+    console.log(`🌍 Mesh ${mesh.name} world position:`, mesh.absolutePosition);
   }
   
   // eslint-disable-next-line no-console

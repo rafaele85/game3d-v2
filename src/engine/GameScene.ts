@@ -1,6 +1,7 @@
 import { Engine, Scene } from '@babylonjs/core';
 import { createLevel, Level, LevelConfig } from './Level.js';
 import { createPlayer, Player } from './Player.js';
+import { preloadMeshes, extractMeshFiles } from '../utils/MeshCache.js';
 
 const LEVEL_CONFIG: LevelConfig = {
   rooms: [
@@ -143,6 +144,21 @@ const LEVEL_CONFIG: LevelConfig = {
         },
         {
           type: 'npc',
+          meshFile: 'svinotavr.glb',
+          position: { x: -9, z: 1.6, y: 0 },
+          orientation: 'left',
+        },
+        {
+          type: 'npc',
+          meshFile: 'svinotavr.glb',
+          position: { x: -9, z: -1.6, y: 0 },
+          orientation: 'left',
+        },
+        {
+          type: 'npc',
+          meshFile: 'cacodemon.glb',
+          position: { x: 9, z: -1.6, y: 2.5 },
+          orientation: 'right',
         },
       ],
     },
@@ -619,7 +635,11 @@ export const createGameScene = async (canvas: HTMLCanvasElement): Promise<GameSc
   const engine = new Engine(canvas, true);
   const scene = new Scene(engine);
 
-  const level = await createLevel({
+  // Preload all NPC meshes before creating the level
+  const meshFiles = extractMeshFiles(LEVEL_CONFIG);
+  await preloadMeshes(scene, meshFiles);
+
+  const level = createLevel({
     scene,
     config: LEVEL_CONFIG,
   });

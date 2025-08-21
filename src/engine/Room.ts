@@ -438,7 +438,7 @@ type CreateRoomParams = {
   },
 };
 
-export const createRoom = async ({ scene, config, position }: CreateRoomParams) => {
+export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   // Create floor and ceiling
   const { floor, ceiling } = createFloorCeiling({ scene, config, position });
   
@@ -446,7 +446,7 @@ export const createRoom = async ({ scene, config, position }: CreateRoomParams) 
   const { walls, doorwayPanels } = createAllWalls({ scene, config, position });
   
   // Create scene objects
-  const sceneObjects = await createSceneObjects({ scene, config, roomCenterPosition: position });
+  const sceneObjects = createSceneObjects({ scene, config, roomCenterPosition: position });
   
   // Create lights
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });

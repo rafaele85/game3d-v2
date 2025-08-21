@@ -10,6 +10,13 @@ type PlaqueConfig = {
 
 type NPCConfig = {
   type: 'npc',
+  meshFile: string,
+  position: {
+    x: number,
+    z: number,
+    y: number,
+  },
+  orientation: 'front' | 'back' | 'left' | 'right',
 };
 
 export type SceneObjectConfig = PlaqueConfig | NPCConfig;
