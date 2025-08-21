@@ -447,13 +447,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   // Create all walls and doorway panels
   const { walls, doorwayPanels } = createAllWalls({ scene, config, position });
   
-  // Create scene objects
-  const { sceneObjects, movingNPCs } = createSceneObjects({ scene, config, roomCenterPosition: position });
-  
-  // Create lights
-  const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
-
-  // Calculate room bounds
+  // Calculate room bounds first
   const effectiveWallThickness = WALL_THICKNESS + WALL_SPACING / 2;
   const bounds: RoomBounds = {
     minX: position.x - config.width / 2 + effectiveWallThickness,
@@ -461,6 +455,12 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
     minZ: position.z - config.depth / 2 + effectiveWallThickness,
     maxZ: position.z + config.depth / 2 - effectiveWallThickness,
   };
+
+  // Create scene objects
+  const { sceneObjects, movingNPCs } = createSceneObjects({ scene, config, roomCenterPosition: position, roomBounds: bounds });
+  
+  // Create lights
+  const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
 
   const meshes: RoomMeshes = { floor, ceiling, walls, doorwayPanels, sceneObjects };
   

@@ -147,6 +147,7 @@
 ## Future Iterations (V1)
 - Create single shared walls between adjacent rooms instead of two overlapping walls
 - Update player.currentRoom when player moves from room to room
+- Implement NPC room transition detection through doorways
 - Texture loading and application
 - Door system and room connections
 - Improved lighting system

@@ -17,8 +17,10 @@ export const createNPC = (params: {
   orientation: 'front' | 'back' | 'left' | 'right',
   moveStrategy: 'random',
   collisionRadius: number,
+  roomBounds: { minX: number, maxX: number, minZ: number, maxZ: number },
+  roomName: string,
 }) => {
-  const { scene, roomCenterPosition, meshFile, position, orientation, moveStrategy, collisionRadius } = params;
+  const { scene, roomCenterPosition, meshFile, position, orientation, moveStrategy, collisionRadius, roomBounds, roomName } = params;
   
   // eslint-disable-next-line no-console
   console.log('🎯 Creating NPC with config:', { meshFile, position, orientation });
@@ -101,6 +103,8 @@ export const createNPC = (params: {
     moveStrategy,
     initialDirection: orientation,
     collisionRadius,
+    currentRoom: roomBounds,
+    currentRoomName: roomName,
   });
   
   return movingNPC;

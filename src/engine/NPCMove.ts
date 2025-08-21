@@ -23,6 +23,8 @@ export type MovingNPC = {
   movementState: NPCMovementState,
   moveStrategy: 'random',
   collisionRadius: number,
+  currentRoom: RoomBounds,
+  currentRoomName: string,
 };
 
 const getDirectionRotation = (direction: Direction): number => {
@@ -50,28 +52,19 @@ type RoomBounds = {
 
 type CheckCollisionParams = {
   newPosition: Vector3,
-  allRoomBounds: RoomBounds[],
+  roomBounds: RoomBounds,
   npcRadius: number,
 };
 
 const checkNPCCollision = (params: CheckCollisionParams): boolean => {
-  const { newPosition, allRoomBounds, npcRadius } = params;
+  const { newPosition, roomBounds, npcRadius } = params;
   
-  // Simple collision check: stay within all room bounds
-  for (const bounds of allRoomBounds) {
-    // Check if NPC is inside this room with some margin
-    if (newPosition.x >= bounds.minX - npcRadius &&
-        newPosition.x <= bounds.maxX + npcRadius &&
-        newPosition.z >= bounds.minZ - npcRadius &&
-        newPosition.z <= bounds.maxZ + npcRadius) {
-      // Check if NPC would collide with room walls
-      if (newPosition.x - npcRadius < bounds.minX ||
-          newPosition.x + npcRadius > bounds.maxX ||
-          newPosition.z - npcRadius < bounds.minZ ||
-          newPosition.z + npcRadius > bounds.maxZ) {
-        return true; // Collision detected
-      }
-    }
+  // Check if NPC would collide with current room walls
+  if (newPosition.x - npcRadius < roomBounds.minX ||
+      newPosition.x + npcRadius > roomBounds.maxX ||
+      newPosition.z - npcRadius < roomBounds.minZ ||
+      newPosition.z + npcRadius > roomBounds.maxZ) {
+    return true; // Collision detected
   }
   
   return false; // No collision
@@ -91,6 +84,8 @@ type CreateMovingNPCParams = {
   moveStrategy: 'random',
   initialDirection: Direction,
   collisionRadius: number,
+  currentRoom: RoomBounds,
+  currentRoomName: string,
 };
 
 export const createMovingNPC = (params: CreateMovingNPCParams): MovingNPC => ({
@@ -99,6 +94,8 @@ export const createMovingNPC = (params: CreateMovingNPCParams): MovingNPC => ({
   movementState: initializeMovementState(params.initialDirection),
   moveStrategy: params.moveStrategy,
   collisionRadius: params.collisionRadius,
+  currentRoom: params.currentRoom,
+  currentRoomName: params.currentRoomName,
 });
 
 const startNewMovementCycle = (npc: MovingNPC): void => {
@@ -151,11 +148,10 @@ const updateRotation = (npc: MovingNPC, deltaTime: number): void => {
 type UpdateMovementParams = {
   npc: MovingNPC,
   deltaTime: number,
-  allRoomBounds: RoomBounds[],
 };
 
 const updateMovement = (params: UpdateMovementParams): void => {
-  const { npc, deltaTime, allRoomBounds } = params;
+  const { npc, deltaTime } = params;
   if (!npc.movementState.isMoving) {
     return;
   }
@@ -167,10 +163,10 @@ const updateMovement = (params: UpdateMovementParams): void => {
   const movementVector = worldForwardVector.scale(MOVEMENT_SPEED * deltaTime);
   const newPosition = npc.root.position.add(movementVector);
   
-  // Check collision at new position
+  // Check collision at new position (only against current room)
   const hasCollision = checkNPCCollision({
     newPosition,
-    allRoomBounds,
+    roomBounds: npc.currentRoom,
     npcRadius: npc.collisionRadius,
   });
   
@@ -198,11 +194,11 @@ const updateWaiting = (npc: MovingNPC): void => {
 type UpdateNPCMovementParams = {
   npc: MovingNPC,
   deltaTime: number,
-  allRoomBounds: RoomBounds[],
+  allRoomBounds?: Array<{ name: string, bounds: RoomBounds }>,
 };
 
 export const updateNPCMovement = (params: UpdateNPCMovementParams): void => {
-  const { npc, deltaTime, allRoomBounds } = params;
+  const { npc, deltaTime } = params;
   // Handle waiting state
   updateWaiting(npc);
   
@@ -210,7 +206,7 @@ export const updateNPCMovement = (params: UpdateNPCMovementParams): void => {
   updateRotation(npc, deltaTime);
   
   // Handle movement
-  updateMovement({ npc, deltaTime, allRoomBounds });
+  updateMovement({ npc, deltaTime });
   
   // Start first movement cycle if not initialized
   if (!npc.movementState.isMoving && !npc.movementState.isRotating && npc.movementState.waitUntil === 0) {

@@ -7,8 +7,9 @@ export const createSceneObjects = (params: {
   scene: Scene,
   config: RoomConfig,
   roomCenterPosition: { x: number, y: number, z: number },
+  roomBounds: { minX: number, maxX: number, minZ: number, maxZ: number },
 }): { sceneObjects: Node[], movingNPCs: MovingNPC[] } => {
-  const { scene, config, roomCenterPosition } = params;
+  const { scene, config, roomCenterPosition, roomBounds } = params;
   const sceneObjects: Node[] = [];
   const movingNPCs: MovingNPC[] = [];
   
@@ -34,6 +35,8 @@ export const createSceneObjects = (params: {
         orientation: objectConfig.orientation,
         moveStrategy: objectConfig.moveStrategy,
         collisionRadius: objectConfig.collisionRadius,
+        roomBounds,
+        roomName: config.name,
       });
       sceneObjects.push(movingNPC.root);
       movingNPCs.push(movingNPC);
