@@ -1,6 +1,11 @@
 import { TransformNode, Vector3 } from '@babylonjs/core';
 
-const MOVEMENT_SPEED = 2.0; // meters per second
+const MAX_SPEED = 15.0; // meters per second
+const ACCELERATION_TIME = 0.25; // seconds
+const DECELERATION_TIME = 0.5; // seconds
+const CONSTANT_SPEED = 2.0; // meters per second
+const ACCELERATION_RATE = MAX_SPEED / ACCELERATION_TIME; // 60 m/s²
+const DECELERATION_RATE = (MAX_SPEED - CONSTANT_SPEED) / DECELERATION_TIME; // 26 m/s²
 const COLLISION_WAIT_TIME = 0.5; // seconds
 const MILLISECONDS_PER_SECOND = 1000;
 const ROTATION_180_DEGREES = Math.PI;
@@ -15,6 +20,9 @@ type NPCMovementState = {
   waitUntil: number, // timestamp when waiting ends
   targetRotation: number,
   isRotating: boolean,
+  movementStartTime: number, // timestamp when movement started
+  currentSpeed: number, // current speed in m/s
+  movementPhase: 'accelerating' | 'decelerating' | 'constant', // current movement phase
 };
 
 export type MovingNPC = {
@@ -76,6 +84,9 @@ const initializeMovementState = (initialDirection: Direction): NPCMovementState 
   waitUntil: 0,
   targetRotation: getDirectionRotation(initialDirection),
   isRotating: false,
+  movementStartTime: 0,
+  currentSpeed: 0,
+  movementPhase: 'accelerating',
 });
 
 type CreateMovingNPCParams = {
@@ -139,6 +150,9 @@ const updateRotation = (npc: MovingNPC, deltaTime: number): void => {
     npc.root.rotation.y = targetRotation;
     npc.movementState.isRotating = false;
     npc.movementState.isMoving = true;
+    npc.movementState.movementStartTime = Date.now();
+    npc.movementState.currentSpeed = 0;
+    npc.movementState.movementPhase = 'accelerating';
   } else {
     // Continue rotating
     npc.root.rotation.y += Math.sign(rotationDiff) * rotationStep;
@@ -156,11 +170,39 @@ const updateMovement = (params: UpdateMovementParams): void => {
     return;
   }
   
+  // Calculate current speed based on three-phase inverted bell curve
+  const now = Date.now();
+  const timeSinceStart = (now - npc.movementState.movementStartTime) / MILLISECONDS_PER_SECOND;
+  
+  if (npc.movementState.movementPhase === 'accelerating') {
+    if (timeSinceStart < ACCELERATION_TIME) {
+      // Acceleration phase: v = at (velocity = acceleration * time)
+      npc.movementState.currentSpeed = ACCELERATION_RATE * timeSinceStart;
+    } else {
+      // Transition to deceleration phase
+      npc.movementState.movementPhase = 'decelerating';
+      npc.movementState.currentSpeed = MAX_SPEED;
+    }
+  } else if (npc.movementState.movementPhase === 'decelerating') {
+    const decelerationTime = timeSinceStart - ACCELERATION_TIME;
+    if (decelerationTime < DECELERATION_TIME) {
+      // Deceleration phase: v = v0 - at (velocity = initial - deceleration * time)
+      npc.movementState.currentSpeed = MAX_SPEED - DECELERATION_RATE * decelerationTime;
+    } else {
+      // Transition to constant speed phase
+      npc.movementState.movementPhase = 'constant';
+      npc.movementState.currentSpeed = CONSTANT_SPEED;
+    }
+  } else {
+    // Constant speed phase
+    npc.movementState.currentSpeed = CONSTANT_SPEED;
+  }
+  
   // Always move forward relative to NPC's current rotation (positive Z in local space)
   const forwardVector = new Vector3(0, 0, 1); // Local forward direction
   const rotationMatrix = npc.root.getWorldMatrix().getRotationMatrix();
   const worldForwardVector = Vector3.TransformNormal(forwardVector, rotationMatrix);
-  const movementVector = worldForwardVector.scale(MOVEMENT_SPEED * deltaTime);
+  const movementVector = worldForwardVector.scale(npc.movementState.currentSpeed * deltaTime);
   const newPosition = npc.root.position.add(movementVector);
   
   // Check collision at new position (only against current room)
@@ -171,8 +213,10 @@ const updateMovement = (params: UpdateMovementParams): void => {
   });
   
   if (hasCollision) {
-    // Stop moving and wait
+    // Reset movement state and wait
     npc.movementState.isMoving = false;
+    npc.movementState.movementPhase = 'accelerating';
+    npc.movementState.currentSpeed = 0;
     npc.movementState.waitUntil = Date.now() + COLLISION_WAIT_TIME * MILLISECONDS_PER_SECOND;
     
     // eslint-disable-next-line no-console
