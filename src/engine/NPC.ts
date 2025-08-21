@@ -1,6 +1,7 @@
 import { Scene, Vector3, TransformNode, MeshBuilder } from '@babylonjs/core';
 import { createMeshInstances } from '../utils/MeshCache.js';
 import { generateUUID } from '../utils/uuid.js';
+import { createMovingNPC, MovingNPC } from './NPCMove.js';
 
 export const NPC_HEIGHT = 1.1;
 const COLLIDER_DIAMETER = 1.0;
@@ -14,8 +15,10 @@ export const createNPC = (params: {
   meshFile: string,
   position: { x: number, z: number, y: number },
   orientation: 'front' | 'back' | 'left' | 'right',
-}): TransformNode => {
-  const { scene, roomCenterPosition, meshFile, position, orientation } = params;
+  moveStrategy: 'random',
+  collisionRadius: number,
+}) => {
+  const { scene, roomCenterPosition, meshFile, position, orientation, moveStrategy, collisionRadius } = params;
   
   // eslint-disable-next-line no-console
   console.log('🎯 Creating NPC with config:', { meshFile, position, orientation });
@@ -91,5 +94,16 @@ export const createNPC = (params: {
   // eslint-disable-next-line no-console
   console.log('🎉 NPC creation completed successfully!');
   
-  return root;
+  // Create MovingNPC instance for movement system
+  const movingNPC = createMovingNPC({
+    root,
+    collider,
+    moveStrategy,
+    initialDirection: orientation,
+    collisionRadius,
+  });
+  
+  return movingNPC;
 };
+
+export type { MovingNPC };

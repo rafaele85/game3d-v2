@@ -1,15 +1,16 @@
 import { Scene, Node } from '@babylonjs/core';
 import { RoomConfig } from '../types/RoomConfig.js';
 import { createPlaque } from './Plaque.js';
-import { createNPC } from './NPC.js';
+import { createNPC, MovingNPC } from './NPC.js';
 
 export const createSceneObjects = (params: {
   scene: Scene,
   config: RoomConfig,
   roomCenterPosition: { x: number, y: number, z: number },
-}): Node[] => {
+}): { sceneObjects: Node[], movingNPCs: MovingNPC[] } => {
   const { scene, config, roomCenterPosition } = params;
-  const objects: Node[] = [];
+  const sceneObjects: Node[] = [];
+  const movingNPCs: MovingNPC[] = [];
   
   // eslint-disable-next-line no-console
   console.log(`🏗️ Creating scene objects for room: ${config.name}`);
@@ -21,24 +22,27 @@ export const createSceneObjects = (params: {
   for (const objectConfig of config.sceneObjects) {
     if (objectConfig.type === 'plaque') {
       const plaque = createPlaque({ scene, config, roomCenterPosition, plaqueConfig: objectConfig });
-      objects.push(plaque);
+      sceneObjects.push(plaque);
     } else if (objectConfig.type === 'npc') {
       // eslint-disable-next-line no-console
       console.log('👹 Creating NPC...');
-      const npc = createNPC({
+      const movingNPC = createNPC({
         scene,
         roomCenterPosition,
         meshFile: objectConfig.meshFile,
         position: objectConfig.position,
         orientation: objectConfig.orientation,
+        moveStrategy: objectConfig.moveStrategy,
+        collisionRadius: objectConfig.collisionRadius,
       });
-      objects.push(npc);
+      sceneObjects.push(movingNPC.root);
+      movingNPCs.push(movingNPC);
       // eslint-disable-next-line no-console
       console.log('👹 Added NPC to scene objects');
     }
   }
   
   // eslint-disable-next-line no-console
-  console.log(`✅ Total scene objects created: ${objects.length}`);
-  return objects;
+  console.log(`✅ Total scene objects created: ${sceneObjects.length}, NPCs: ${movingNPCs.length}`);
+  return { sceneObjects, movingNPCs };
 };

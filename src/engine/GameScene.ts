@@ -2,6 +2,7 @@ import { Engine, Scene } from '@babylonjs/core';
 import { createLevel, Level, LevelConfig } from './Level.js';
 import { createPlayer, Player } from './Player.js';
 import { preloadMeshes, extractMeshFiles } from '../utils/MeshCache.js';
+import { updateNPCMovement, MovingNPC } from './NPCMove.js';
 
 const LEVEL_CONFIG: LevelConfig = {
   rooms: [
@@ -147,18 +148,24 @@ const LEVEL_CONFIG: LevelConfig = {
           meshFile: 'svinotavr.glb',
           position: { x: -9, z: 1.6, y: 0 },
           orientation: 'left',
+          moveStrategy: 'random',
+          collisionRadius: 0.8,
         },
         {
           type: 'npc',
           meshFile: 'svinotavr.glb',
           position: { x: -9, z: -1.6, y: 0 },
           orientation: 'left',
+          moveStrategy: 'random',
+          collisionRadius: 0.8,
         },
         {
           type: 'npc',
           meshFile: 'cacodemon.glb',
           position: { x: 9, z: -1.6, y: 2.5 },
           orientation: 'right',
+          moveStrategy: 'random',
+          collisionRadius: 0.8,
         },
       ],
     },
@@ -629,6 +636,8 @@ type GameSceneState = {
   player: Player,
   resizeHandler: () => void,
   lastFrameTime: number,
+  movingNPCs: MovingNPC[],
+  allRoomBounds: { minX: number, maxX: number, minZ: number, maxZ: number }[],
 };
 
 export const createGameScene = async (canvas: HTMLCanvasElement): Promise<GameSceneState> => {
@@ -658,8 +667,20 @@ export const createGameScene = async (canvas: HTMLCanvasElement): Promise<GameSc
 
   window.addEventListener('resize', resizeHandler);
 
+  // Collect all moving NPCs from all rooms
+  const movingNPCs: MovingNPC[] = [];
+  const allRoomBounds: { minX: number, maxX: number, minZ: number, maxZ: number }[] = [];
+  
+  for (const room of level.rooms) {
+    movingNPCs.push(...room.movingNPCs);
+    allRoomBounds.push(room.bounds);
+  }
+  
+  // eslint-disable-next-line no-console
+  console.log(`🎮 Game initialized with ${movingNPCs.length} moving NPCs`);
+
   const lastFrameTime = performance.now();
-  const gameState = { engine, scene, level, player, resizeHandler, lastFrameTime };
+  const gameState = { engine, scene, level, player, resizeHandler, lastFrameTime, movingNPCs, allRoomBounds };
   return gameState;
 };
 
@@ -671,7 +692,14 @@ export const runGameLoop = (gameState: GameSceneState): void => {
     const deltaTime = deltaTimeMs / MILLISECONDS_TO_SECONDS;
     gameState.lastFrameTime = currentTime;
     
+    // Update player
     gameState.player.update(deltaTime);
+    
+    // Update all moving NPCs
+    for (const movingNPC of gameState.movingNPCs) {
+      updateNPCMovement({ npc: movingNPC, deltaTime, allRoomBounds: gameState.allRoomBounds });
+    }
+    
     gameState.scene.render();
   });
 };

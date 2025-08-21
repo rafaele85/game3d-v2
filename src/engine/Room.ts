@@ -5,6 +5,7 @@ import { applyRoomWallUVs, DEFAULT_TILE_METERS, DEFAULT_ORIGIN } from '../utils/
 import { generateUUID } from '../utils/uuid.js';
 import { createSceneObjects } from './SceneObject.js';
 import { RoomConfig } from '../types/RoomConfig.js';
+import { MovingNPC } from './NPC.js';
 
 export const WALL_THICKNESS = 0.01;
 export const WALL_SPACING = 0.09;
@@ -426,6 +427,7 @@ export type Room = {
   meshes: RoomMeshes,
   lights: HemisphericLight[],
   bounds: RoomBounds,
+  movingNPCs: MovingNPC[],
 };
 
 type CreateRoomParams = {
@@ -446,7 +448,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   const { walls, doorwayPanels } = createAllWalls({ scene, config, position });
   
   // Create scene objects
-  const sceneObjects = createSceneObjects({ scene, config, roomCenterPosition: position });
+  const { sceneObjects, movingNPCs } = createSceneObjects({ scene, config, roomCenterPosition: position });
   
   // Create lights
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });
@@ -462,5 +464,5 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
 
   const meshes: RoomMeshes = { floor, ceiling, walls, doorwayPanels, sceneObjects };
   
-  return { config, position, meshes, lights, bounds };
+  return { config, position, meshes, lights, bounds, movingNPCs };
 };
