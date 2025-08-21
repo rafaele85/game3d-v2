@@ -13,6 +13,9 @@ export const DEFAULT_TILE_METERS = 0.5; // 0.5m x 0.5m tiles (good for 128x128 t
 export const DEFAULT_ORIGIN = new Vector3(0, 0, 0);
 
 const VECTOR3_COMPONENTS = 3;
+const DECIMAL_PRECISION = 3;
+const CENTER_DIVISOR = 2;
+const { POSITIVE_INFINITY, NEGATIVE_INFINITY } = Number;
 
 /**
  * Applies world-grid UV mapping to a wall mesh for consistent texel density
@@ -35,6 +38,11 @@ export const applyWorldGridUVs = (params: WorldGridUVParams): void => {
   const uvs: number[] = [];
   const vertexCount = positions.length / VECTOR3_COMPONENTS;
   
+  // Track world-space ranges for debugging
+  let minX = POSITIVE_INFINITY, maxX = NEGATIVE_INFINITY;
+  let minY = POSITIVE_INFINITY, maxY = NEGATIVE_INFINITY;
+  let minZ = POSITIVE_INFINITY, maxZ = NEGATIVE_INFINITY;
+  
   // Process each vertex
   for (let i = 0; i < vertexCount; i++) {
     const localPos = new Vector3(
@@ -45,6 +53,14 @@ export const applyWorldGridUVs = (params: WorldGridUVParams): void => {
     
     // Transform to world space
     const worldPos = Vector3.TransformCoordinates(localPos, mesh.getWorldMatrix());
+    
+    // Track ranges
+    minX = Math.min(minX, worldPos.x);
+    maxX = Math.max(maxX, worldPos.x);
+    minY = Math.min(minY, worldPos.y);
+    maxY = Math.max(maxY, worldPos.y);
+    minZ = Math.min(minZ, worldPos.z);
+    maxZ = Math.max(maxZ, worldPos.z);
     
     // Subtract origin for consistent phase
     const relativePos = worldPos.subtract(origin);
@@ -78,33 +94,58 @@ export const applyWorldGridUVs = (params: WorldGridUVParams): void => {
     uvs.push(u, v);
   }
   
+  // Debug logging: print world-space ranges
+  const xRange = maxX - minX;
+  const zRange = maxZ - minZ;
+  
+  // eslint-disable-next-line no-console
+  console.log(`UV Debug ${mesh.name} (${facing}): X[${minX.toFixed(DECIMAL_PRECISION)}, ${maxX.toFixed(DECIMAL_PRECISION)}] range=${xRange.toFixed(DECIMAL_PRECISION)}, Z[${minZ.toFixed(DECIMAL_PRECISION)}, ${maxZ.toFixed(DECIMAL_PRECISION)}] range=${zRange.toFixed(DECIMAL_PRECISION)}`);
+  
   // Apply the computed UVs to the mesh
   mesh.setVerticesData('uv', uvs);
 };
 
 /**
- * Automatically determines wall facing based on the mesh's world-space normal.
+ * Automatically determines wall facing based on the mesh's world position and dimensions.
  */
 export const determineWallFacing = (mesh: Mesh): WallFacing => {
   // Ensure world matrix is current
   mesh.computeWorldMatrix(true);
   
-  // Get the mesh's forward vector in world space (assuming it's facing outward)
-  const localForward = Vector3.Forward();
-  const worldForward = Vector3.TransformNormal(localForward, mesh.getWorldMatrix());
-  worldForward.normalize();
+  // Get mesh bounding info in world space
+  const boundingInfo = mesh.getBoundingInfo();
+  const worldMin = Vector3.TransformCoordinates(boundingInfo.minimum, mesh.getWorldMatrix());
+  const worldMax = Vector3.TransformCoordinates(boundingInfo.maximum, mesh.getWorldMatrix());
   
-  // Determine facing based on dominant axis
-  const absX = Math.abs(worldForward.x);
-  const absZ = Math.abs(worldForward.z);
+  // Calculate dimensions
+  const width = Math.abs(worldMax.x - worldMin.x);   // X dimension
+  const depth = Math.abs(worldMax.z - worldMin.z);   // Z dimension
+  const height = Math.abs(worldMax.y - worldMin.y);  // Y dimension
   
-  if (absX > absZ) {
-    // Wall faces primarily along X axis
-    return worldForward.x > 0 ? 'X+' : 'X-';
-  } else {
-    // Wall faces primarily along Z axis
-    return worldForward.z > 0 ? 'Z+' : 'Z-';
-  }
+  // Determine the wall's orientation based on which dimension is smallest (wall thickness)
+  const facing: WallFacing = (() => {
+    if (width < depth && width < height) {
+      // Wall is thin in X direction, so it faces ±X
+      // Determine sign based on center position
+      const centerX = (worldMin.x + worldMax.x) / CENTER_DIVISOR;
+      return centerX > 0 ? 'X+' : 'X-';
+    } else if (depth < width && depth < height) {
+      // Wall is thin in Z direction, so it faces ±Z
+      // Determine sign based on center position
+      const centerZ = (worldMin.z + worldMax.z) / CENTER_DIVISOR;
+      return centerZ > 0 ? 'Z+' : 'Z-';
+    } else {
+      // Fallback: assume it's a Z-facing wall
+      const centerZ = (worldMin.z + worldMax.z) / CENTER_DIVISOR;
+      return centerZ > 0 ? 'Z+' : 'Z-';
+    }
+  })();
+  
+  // Debug logging
+  // eslint-disable-next-line no-console
+  console.log(`Wall ${mesh.name}: dims(${width.toFixed(DECIMAL_PRECISION)}, ${height.toFixed(DECIMAL_PRECISION)}, ${depth.toFixed(DECIMAL_PRECISION)}) -> facing: ${facing}`);
+  
+  return facing;
 };
 
 /**
