@@ -1,4 +1,4 @@
-import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, DynamicTexture } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, HemisphericLight, Vector3, StandardMaterial, DynamicTexture, Node } from '@babylonjs/core';
 import { createLights } from './Light.js';
 import { createTexturedMaterial, createGrayMaterial } from '../utils/TextureLoader.js';
 import { generateUUID } from '../utils/uuid.js';
@@ -445,7 +445,7 @@ type RoomMeshes = {
   ceiling: Mesh,
   walls: Mesh[],
   doorwayPanels: Mesh[],
-  sceneObjects: Mesh[],
+  sceneObjects: Node[],
 };
 
 export type RoomBounds = {
@@ -477,7 +477,7 @@ type CreateRoomParams = {
   },
 };
 
-export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
+export const createRoom = async ({ scene, config, position }: CreateRoomParams) => {
   // Create floor and ceiling
   const { floor, ceiling } = createFloorCeiling({ scene, config, position });
   
@@ -485,7 +485,7 @@ export const createRoom = ({ scene, config, position }: CreateRoomParams) => {
   const { walls, doorwayPanels } = createAllWalls({ scene, config, position });
   
   // Create scene objects
-  const sceneObjects = createSceneObjects({ scene, config, roomCenterPosition: position });
+  const sceneObjects = await createSceneObjects({ scene, config, roomCenterPosition: position });
   
   // Create lights
   const lights = createLights({ scene, lightConfigs: config.lights, roomPosition: position });

@@ -615,11 +615,11 @@ type GameSceneState = {
   lastFrameTime: number,
 };
 
-export const createGameScene = (canvas: HTMLCanvasElement): GameSceneState => {
+export const createGameScene = async (canvas: HTMLCanvasElement): Promise<GameSceneState> => {
   const engine = new Engine(canvas, true);
   const scene = new Scene(engine);
 
-  const level = createLevel({
+  const level = await createLevel({
     scene,
     config: LEVEL_CONFIG,
   });
