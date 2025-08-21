@@ -19,6 +19,7 @@ type NPCConfig = {
   orientation: 'front' | 'back' | 'left' | 'right',
   moveStrategy: 'random' | 'runTowardsPlayer',
   collisionRadius: number,
+  height?: number,
 };
 
 export type SceneObjectConfig = PlaqueConfig | NPCConfig;

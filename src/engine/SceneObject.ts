@@ -37,6 +37,7 @@ export const createSceneObjects = (params: {
         collisionRadius: objectConfig.collisionRadius,
         roomBounds,
         roomName: config.name,
+        ...(objectConfig.height !== undefined && { height: objectConfig.height }),
       });
       sceneObjects.push(movingNPC.root);
       movingNPCs.push(movingNPC);

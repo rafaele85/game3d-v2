@@ -19,8 +19,9 @@ export const createNPC = (params: {
   collisionRadius: number,
   roomBounds: { minX: number, maxX: number, minZ: number, maxZ: number },
   roomName: string,
+  height?: number,
 }) => {
-  const { scene, roomCenterPosition, meshFile, position, orientation, moveStrategy, collisionRadius, roomBounds, roomName } = params;
+  const { scene, roomCenterPosition, meshFile, position, orientation, moveStrategy, collisionRadius, roomBounds, roomName, height } = params;
   
   // eslint-disable-next-line no-console
   console.log('🎯 Creating NPC with config:', { meshFile, position, orientation });
@@ -64,6 +65,15 @@ export const createNPC = (params: {
   };
   
   root.rotation.y = orientationRotations[orientation];
+  
+  // Apply proportional scaling if custom height is specified
+  if (height !== undefined) {
+    const currentHeight = NPC_HEIGHT; // 1.1 meters
+    const scaleFactor = height / currentHeight;
+    root.scaling.setAll(scaleFactor);
+    // eslint-disable-next-line no-console
+    console.log('📏 Applied proportional scaling:', scaleFactor, 'to achieve', height, 'm height');
+  }
   
   // eslint-disable-next-line no-console
   console.log('🔄 Applied orientation rotation:', orientation, '=', root.rotation.y, 'radians');
