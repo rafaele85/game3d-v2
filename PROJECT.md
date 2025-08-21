@@ -2,14 +2,16 @@
 
 ## Current Status
 
-**Iteration 11 Completed** ✅ (Doorway Visual Enhancement)
-- Added gray rectangular panels around doorways to close visual gaps
-- Implemented 4 panels per doorway (left, right, top, bottom) positioned in wall spacing gaps
-- Created DOORWAY_PANEL_GRAY constant for consistent styling
-- Extended RoomMeshes type with doorwayPanels array for proper mesh management
-- Enhanced visual appearance while maintaining doorway functionality and collision detection
+**Iteration 13 Completed** ✅ (GLB Mesh Loading for NPCs)
+- Replaced hexagonal face geometry with SceneLoader.AppendAsync for GLB mesh loading
+- Updated NPC system to load svinotavr.glb mesh with baked textures from public/meshes/
+- Added @babylonjs/loaders/glTF support for GLB file format
+- Converted entire creation pipeline to async: NPC → SceneObject → Room → Level → GameScene → main
+- Maintained collision detection with invisible cylinder collider
+- Implemented proper mesh parenting to NPC root transform node
+- Added GLB mesh asset (svinotavr.glb) to project assets
 
-**Next: Iteration 12** - Texture Implementation for Walls and Surfaces
+**Next: Iteration 14** - Enhanced Scene Objects
 
 ## Technical Achievements
 

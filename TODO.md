@@ -119,13 +119,14 @@
 - [x] Apply textures to walls, floors, and ceilings
 - [x] Test: Rooms display with textures instead of solid colors
 
-## Iteration 13: Implement Static Scene Objects
+## Iteration 13: Implement Static Scene Objects ✅
 **Goal**: Add basic scene object system with NPC support
 
-- [ ] Add a new supported scene object type "npc"
-- [ ] For now we will just allow one optional npc object to be added to a room
-- [ ] Hard code this object to look like a 1-meter wide red sphere that is located at the center of the room at height 2 meters
-- [ ] Add a NPC object to main hall
+- [x] Add a new supported scene object type "npc"
+- [x] For now we will just allow one optional npc object to be added to a room
+- [x] Hard code this object to look like a 1-meter wide red sphere that is located at the center of the room at height 2 meters
+- [x] Add a NPC object to main hall
+- [x] Implement hard-coded basic sprites for npc
 
 ## Iteration 14: Enhanced Scene Objects
 **Goal**: Expand scene object system with more object types and positioning
