@@ -17,7 +17,7 @@ type NPCConfig = {
     y: number,
   },
   orientation: 'front' | 'back' | 'left' | 'right',
-  moveStrategy: 'random',
+  moveStrategy: 'random' | 'runTowardsPlayer',
   collisionRadius: number,
 };
 

@@ -19,8 +19,6 @@ export type Player = {
   position: Vector3,
   inputManager: InputManager,
   currentRoom: Room,
-  update: (deltaTime: number) => void,
-  cleanup: () => void,
 };
 
 type CreatePlayerParams = {
@@ -123,7 +121,8 @@ type CheckRoomTransitionParams = {
   level: Level,
 };
 
-export const checkRoomTransition = ({ player, level }: CheckRoomTransitionParams) => {
+export const checkRoomTransition = (params: CheckRoomTransitionParams) => {
+  const { player, level } = params;
   const { position: pos } = player;
   const { bounds } = player.currentRoom;
   
@@ -143,6 +142,17 @@ export const checkRoomTransition = ({ player, level }: CheckRoomTransitionParams
   }
 };
 
+export const updatePlayerWrapper = (params: { player: Player, deltaTime: number, level: Level }) => {
+  const { player, deltaTime, level } = params;
+  updatePlayer({ player, deltaTime });
+  checkRoomTransition({ player, level });
+};
+
+export const cleanupPlayer = (player: Player) => {
+  player.inputManager.cleanup();
+  player.camera.cleanup();
+};
+
 export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParams) => {
   const startingRoom = findRoomByName(level, config.startingPlayerRoom);
   if (!startingRoom) {
@@ -159,18 +169,6 @@ export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParam
   const camera = createCamera({ canvas, scene, position });
   const inputManager = createInputManager();
   
-  const player = { config, camera, position, inputManager, currentRoom: startingRoom, update: () => {}, cleanup: () => {} };
-  
-  const update = (deltaTime: number) => {
-    updatePlayer({ player, deltaTime });
-    checkRoomTransition({ player, level });
-  };
-  
-  const cleanup = () => {
-    inputManager.cleanup();
-    camera.cleanup();
-  };
-  
-  const playerInstance = { config, camera, position, inputManager, currentRoom: startingRoom, update, cleanup };
+  const playerInstance = { config, camera, position, inputManager, currentRoom: startingRoom };
   return playerInstance;
 };

@@ -1,6 +1,6 @@
 import { Engine, Scene } from '@babylonjs/core';
 import { createLevel, Level, LevelConfig } from './Level.js';
-import { createPlayer, Player } from './Player.js';
+import { createPlayer, Player, updatePlayerWrapper, cleanupPlayer } from './Player.js';
 import { preloadMeshes, extractMeshFiles } from '../utils/MeshCache.js';
 import { updateNPCMovement, MovingNPC } from './NPCMove.js';
 
@@ -145,26 +145,10 @@ const LEVEL_CONFIG: LevelConfig = {
         },
         {
           type: 'npc',
-          meshFile: 'svinotavr.glb',
-          position: { x: -9, z: 1.6, y: 0 },
-          orientation: 'left',
-          moveStrategy: 'random',
-          collisionRadius: 0.8,
-        },
-        {
-          type: 'npc',
-          meshFile: 'svinotavr.glb',
-          position: { x: -9, z: -1.6, y: 0 },
-          orientation: 'left',
-          moveStrategy: 'random',
-          collisionRadius: 0.8,
-        },
-        {
-          type: 'npc',
           meshFile: 'cacodemon.glb',
           position: { x: 9, z: -1.6, y: 2.5 },
           orientation: 'right',
-          moveStrategy: 'random',
+          moveStrategy: 'runTowardsPlayer',
           collisionRadius: 0.8,
         },
       ],
@@ -690,11 +674,17 @@ export const runGameLoop = (gameState: GameSceneState): void => {
     gameState.lastFrameTime = currentTime;
     
     // Update player
-    gameState.player.update(deltaTime);
+    updatePlayerWrapper({ player: gameState.player, deltaTime, level: gameState.level });
     
     // Update all moving NPCs
+    const playerCurrentRoomName = gameState.player.currentRoom.config.name;
     for (const movingNPC of gameState.movingNPCs) {
-      updateNPCMovement({ npc: movingNPC, deltaTime });
+      updateNPCMovement({ 
+        npc: movingNPC, 
+        deltaTime, 
+        playerPosition: gameState.player.camera.position,
+        playerCurrentRoom: playerCurrentRoomName,
+      });
     }
     
     gameState.scene.render();
@@ -703,7 +693,7 @@ export const runGameLoop = (gameState: GameSceneState): void => {
 
 export const destroyScene = (gameState: GameSceneState): void => {
   window.removeEventListener('resize', gameState.resizeHandler);
-  gameState.player.cleanup();
+  cleanupPlayer(gameState.player);
   gameState.scene.dispose();
   gameState.engine.dispose();
 };

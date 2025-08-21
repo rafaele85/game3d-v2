@@ -15,7 +15,7 @@ export const createNPC = (params: {
   meshFile: string,
   position: { x: number, z: number, y: number },
   orientation: 'front' | 'back' | 'left' | 'right',
-  moveStrategy: 'random',
+  moveStrategy: 'random' | 'runTowardsPlayer',
   collisionRadius: number,
   roomBounds: { minX: number, maxX: number, minZ: number, maxZ: number },
   roomName: string,

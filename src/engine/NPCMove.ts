@@ -9,6 +9,7 @@ const DECELERATION_RATE = (MAX_SPEED - CONSTANT_SPEED) / DECELERATION_TIME; // 2
 const COLLISION_WAIT_TIME = 0.5; // seconds
 const MIN_MOVE_DURATION = 1.0; // minimum move duration in seconds
 const MAX_MOVE_DURATION = 5.0; // maximum move duration in seconds
+const PLAYER_PROXIMITY_RANGE = 8.0; // meters - range to detect and run towards player
 const MILLISECONDS_PER_SECOND = 1000;
 const ROTATION_180_DEGREES = Math.PI;
 const ROTATION_90_DEGREES = Math.PI / 2;
@@ -27,13 +28,14 @@ type NPCMovementState = {
   movementPhase: 'accelerating' | 'decelerating' | 'constant', // current movement phase
   moveDuration: number, // duration for current movement in seconds
   moveEndTime: number, // timestamp when current movement should end
+  isTargetingPlayer: boolean, // true when actively moving towards player
 };
 
 export type MovingNPC = {
   root: TransformNode,
   collider: TransformNode,
   movementState: NPCMovementState,
-  moveStrategy: 'random',
+  moveStrategy: 'random' | 'runTowardsPlayer',
   collisionRadius: number,
   currentRoom: RoomBounds,
   currentRoomName: string,
@@ -58,6 +60,20 @@ const pickRandomDirection = (): Direction => {
 const generateRandomMoveDuration = (): number => {
   const randomDuration = MIN_MOVE_DURATION + Math.random() * (MAX_MOVE_DURATION - MIN_MOVE_DURATION);
   return randomDuration;
+};
+
+const calculateDistance = (pos1: Vector3, pos2: Vector3): number => {
+  const dx = pos1.x - pos2.x;
+  const dz = pos1.z - pos2.z;
+  const distance = Math.sqrt(dx * dx + dz * dz);
+  return distance;
+};
+
+const calculateDirectionToPlayer = (npcPosition: Vector3, playerPosition: Vector3): number => {
+  const dx = playerPosition.x - npcPosition.x;
+  const dz = playerPosition.z - npcPosition.z;
+  const angle = Math.atan2(dx, dz);
+  return angle;
 };
 
 type RoomBounds = {
@@ -98,12 +114,13 @@ const initializeMovementState = (initialDirection: Direction): NPCMovementState 
   movementPhase: 'accelerating',
   moveDuration: 0,
   moveEndTime: 0,
+  isTargetingPlayer: false,
 });
 
 type CreateMovingNPCParams = {
   root: TransformNode,
   collider: TransformNode,
-  moveStrategy: 'random',
+  moveStrategy: 'random' | 'runTowardsPlayer',
   initialDirection: Direction,
   collisionRadius: number,
   currentRoom: RoomBounds,
@@ -121,8 +138,8 @@ export const createMovingNPC = (params: CreateMovingNPCParams): MovingNPC => ({
 });
 
 const startNewMovementCycle = (npc: MovingNPC): void => {
-  if (npc.moveStrategy === 'random') {
-    // Pick random direction to face and random duration
+  if (npc.moveStrategy === 'random' || npc.moveStrategy === 'runTowardsPlayer') {
+    // Pick random direction to face and random duration (used for random strategy or fallback)
     const newDirection = pickRandomDirection();
     const moveDuration = generateRandomMoveDuration();
     
@@ -131,9 +148,7 @@ const startNewMovementCycle = (npc: MovingNPC): void => {
     npc.movementState.isRotating = true;
     npc.movementState.isMoving = false;
     npc.movementState.moveDuration = moveDuration;
-    
-    // eslint-disable-next-line no-console
-    console.log(`🎯 NPC starting new cycle: facing=${newDirection}, duration=${moveDuration.toFixed(1)}s`);
+    npc.movementState.isTargetingPlayer = false;
   }
 };
 
@@ -149,11 +164,10 @@ const updateRotation = (npc: MovingNPC, deltaTime: number): void => {
   // Calculate shortest rotation direction
   let rotationDiff = targetRotation - currentRotation;
   
-  // Normalize to [-π, π]
-  while (rotationDiff > Math.PI) {
+  // Normalize to [-π, π] without while loops
+  if (rotationDiff > Math.PI) {
     rotationDiff -= 2 * Math.PI;
-  }
-  while (rotationDiff < -Math.PI) {
+  } else if (rotationDiff < -Math.PI) {
     rotationDiff += 2 * Math.PI;
   }
   
@@ -196,9 +210,6 @@ const updateMovement = (params: UpdateMovementParams): void => {
     npc.movementState.isMoving = false;
     npc.movementState.movementPhase = 'accelerating';
     npc.movementState.currentSpeed = 0;
-    
-    // eslint-disable-next-line no-console
-    console.log('⏱️ NPC move duration expired, starting new cycle');
     
     startNewMovementCycle(npc);
     return;
@@ -254,7 +265,7 @@ const updateMovement = (params: UpdateMovementParams): void => {
     npc.movementState.waitUntil = Date.now() + COLLISION_WAIT_TIME * MILLISECONDS_PER_SECOND;
     
     // eslint-disable-next-line no-console
-    console.log('🚧 NPC collision detected, waiting 0.5s then choosing new direction');
+    // console.log('🚧 NPC collision detected, waiting 0.5s then choosing new direction');
   } else {
     // Move to new position
     npc.root.position = newPosition;
@@ -273,10 +284,55 @@ type UpdateNPCMovementParams = {
   npc: MovingNPC,
   deltaTime: number,
   allRoomBounds?: Array<{ name: string, bounds: RoomBounds }>,
+  playerPosition?: Vector3,
+  playerCurrentRoom?: string,
+};
+
+const checkPlayerProximityAndTarget = (params: {
+  npc: MovingNPC,
+  playerPosition: Vector3,
+  playerCurrentRoom: string,
+}): void => {
+  const { npc, playerPosition, playerCurrentRoom } = params;
+  
+  // First check if NPC and player are in the same room
+  const inSameRoom = npc.currentRoomName === playerCurrentRoom;
+  
+  const npcPosition = npc.root.position;
+  
+  // Only calculate distance if they're in the same room
+  let isPlayerClose = false;
+  if (inSameRoom) {
+    const distanceToPlayer = calculateDistance(npcPosition, playerPosition);
+    isPlayerClose = distanceToPlayer <= PLAYER_PROXIMITY_RANGE;
+  }
+  
+  if (npc.moveStrategy === 'runTowardsPlayer') {
+    if (isPlayerClose && !npc.movementState.isTargetingPlayer) {
+      // Player is close and we're not already targeting - start targeting
+      npc.movementState.isTargetingPlayer = true;
+      npc.movementState.targetRotation = calculateDirectionToPlayer(npcPosition, playerPosition);
+      npc.movementState.isRotating = true;
+      npc.movementState.isMoving = false;
+    } else if (!isPlayerClose && npc.movementState.isTargetingPlayer) {
+      // Player moved away - fall back to random strategy
+      npc.movementState.isTargetingPlayer = false;
+      startNewMovementCycle(npc);
+    } else if (isPlayerClose && npc.movementState.isTargetingPlayer && npc.movementState.isMoving) {
+      // Player is still close and we're moving - update direction towards player
+      npc.movementState.targetRotation = calculateDirectionToPlayer(npcPosition, playerPosition);
+    }
+  }
 };
 
 export const updateNPCMovement = (params: UpdateNPCMovementParams): void => {
-  const { npc, deltaTime } = params;
+  const { npc, deltaTime, playerPosition, playerCurrentRoom } = params;
+  
+  // Check player proximity for runTowardsPlayer strategy
+  if (npc.moveStrategy === 'runTowardsPlayer' && playerPosition && playerCurrentRoom) {
+    checkPlayerProximityAndTarget({ npc, playerPosition, playerCurrentRoom });
+  }
+  
   // Handle waiting state
   updateWaiting(npc);
   
