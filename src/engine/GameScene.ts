@@ -62,7 +62,7 @@ const LEVEL_CONFIG: LevelConfig = {
         {
           type: 'mirror',
           wall: 'back',
-          relativeCoordinates: { x: 4, y: 0 },
+          relativeCoordinates: { x: 4, y: 0.5 },
         },
         {
           type: 'plaque',
