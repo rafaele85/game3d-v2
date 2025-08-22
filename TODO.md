@@ -187,6 +187,12 @@
 - Improved lighting system
 - Level loading from JSON files
 
+## Mirror and Lighting Improvements
+- Fix NPCs and other scene objects not reflecting in mirrors
+- Add glossiness and highlights to the mirror
+- Add physical visible light sources
+- Make NPCs cast shadows
+
 ## Future Iterations (V2)
 - [x] NPC system architecture
 - Animation system
