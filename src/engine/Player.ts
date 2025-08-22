@@ -41,6 +41,13 @@ type UpdatePlayerParams = {
 export const updatePlayer = ({ player, deltaTime }: UpdatePlayerParams) => {
   const moveDistance = MOVEMENT_SPEED * deltaTime;
   
+  // Sync player mesh rotation with camera rotation (left/right only)
+  player.mesh.root.rotation.y = player.camera.rotation.y;
+  
+  // Sync player mesh position with camera/player position (X and Z only, keep Y fixed)
+  player.mesh.root.position.x = player.position.x;
+  player.mesh.root.position.z = player.position.z;
+  
   if (player.inputManager.state.forward) {
     const forward = player.camera.getForwardRay().direction;
     const horizontalForward = new Vector3(forward.x, 0, forward.z);
