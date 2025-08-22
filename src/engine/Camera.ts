@@ -32,6 +32,9 @@ export const createCamera = ({ canvas, scene, position }: CreateCameraParams): C
   
   camera.minZ = CAMERA_NEAR_PLANE;
   
+  // Explicitly set this as the active camera for the scene
+  scene.activeCamera = camera;
+  
   // Pointer lock handlers
   const handleCanvasClick = (): void => {
     canvas.requestPointerLock();
