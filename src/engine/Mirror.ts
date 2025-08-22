@@ -1,4 +1,4 @@
-import { Scene, MeshBuilder, Mesh, Vector3, PBRMaterial, RenderTargetTexture, UniversalCamera } from '@babylonjs/core';
+import { Scene, MeshBuilder, Mesh, Vector3, PBRMaterial, RenderTargetTexture, UniversalCamera, Color3 } from '@babylonjs/core';
 import { RoomConfig } from '../types/RoomConfig.js';
 import { SceneObjectConfig } from '../types/SceneObjectConfig.js';
 import { generateUUID } from '../utils/uuid.js';
@@ -7,6 +7,8 @@ export const MIRROR_WIDTH = 2.5;
 export const MIRROR_HEIGHT = 2.5;
 export const MIRROR_THICKNESS = 0.02;
 const REFLECTION_TEXTURE_SIZE = 512;
+const SUBTLE_BLUE_TINT = 0.995;
+const STRONG_BLUE_TINT = 0.998;
 
 type MirrorConfig = Extract<SceneObjectConfig, { type: 'mirror' }>;
 
@@ -108,11 +110,16 @@ export const createMirror = (params: {
   reflectionTexture.activeCamera = reflectionCamera;
   reflectionTexture.renderList = scene.meshes.slice(); // Simple approach: render all meshes
   
-  // Create PBR material with reflection
+  // Create PBR material with mixed imperfections - physical properties at 15%, colors at 0.5%
   const mirrorMaterial = new PBRMaterial(`mirror-material-${generateUUID()}`, scene);
-  mirrorMaterial.metallic = 1.0; // Fully metallic for mirror behavior
-  mirrorMaterial.roughness = 0.0; // Perfectly smooth surface
+  mirrorMaterial.metallic = 0.95; // 5% metallic reduction
+  mirrorMaterial.roughness = 0.15; // 15% roughness
+  mirrorMaterial.albedoColor = new Color3(SUBTLE_BLUE_TINT, SUBTLE_BLUE_TINT, STRONG_BLUE_TINT); // Keep 0.5% blue tint
   mirrorMaterial.reflectionTexture = reflectionTexture;
+  
+  // Moderate physical imperfections, subtle color tinting
+  mirrorMaterial.microSurface = 0.85; // 15% surface imperfections
+  mirrorMaterial.reflectionColor = new Color3(SUBTLE_BLUE_TINT, SUBTLE_BLUE_TINT, 1.0); // Keep 0.5% blue reflection tint
   
   mirror.material = mirrorMaterial;
   
