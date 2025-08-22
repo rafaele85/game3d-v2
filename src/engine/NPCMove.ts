@@ -35,7 +35,7 @@ export type MovingNPC = {
   root: TransformNode,
   collider: TransformNode,
   movementState: NPCMovementState,
-  moveStrategy: 'random' | 'runTowardsPlayer',
+  moveStrategy: 'random' | 'runTowardsPlayer' | 'stationary',
   collisionRadius: number,
   currentRoom: RoomBounds,
   currentRoomName: string,
@@ -120,7 +120,7 @@ const initializeMovementState = (initialDirection: Direction): NPCMovementState 
 type CreateMovingNPCParams = {
   root: TransformNode,
   collider: TransformNode,
-  moveStrategy: 'random' | 'runTowardsPlayer',
+  moveStrategy: 'random' | 'runTowardsPlayer' | 'stationary',
   initialDirection: Direction,
   collisionRadius: number,
   currentRoom: RoomBounds,
@@ -138,7 +138,12 @@ export const createMovingNPC = (params: CreateMovingNPCParams): MovingNPC => ({
 });
 
 const startNewMovementCycle = (npc: MovingNPC): void => {
-  if (npc.moveStrategy === 'random' || npc.moveStrategy === 'runTowardsPlayer') {
+  if (npc.moveStrategy === 'stationary') {
+    // Stationary NPCs don't move or rotate - keep them in their initial state
+    npc.movementState.isMoving = false;
+    npc.movementState.isRotating = false;
+    npc.movementState.isTargetingPlayer = false;
+  } else if (npc.moveStrategy === 'random' || npc.moveStrategy === 'runTowardsPlayer') {
     // Pick random direction to face and random duration (used for random strategy or fallback)
     const newDirection = pickRandomDirection();
     const moveDuration = generateRandomMoveDuration();

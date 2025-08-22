@@ -4,6 +4,7 @@ import { Level, findRoomByName } from './Level.js';
 import { createInputManager, InputManager } from './InputManager.js';
 import { checkCollision } from './CollisionDetection.js';
 import { Room } from './Room.js';
+import { createPlayerMesh, PlayerMesh } from './PlayerMesh.js';
 
 type CameraWithCleanup = UniversalCamera & {
   cleanup: () => void,
@@ -19,6 +20,7 @@ export type Player = {
   position: Vector3,
   inputManager: InputManager,
   currentRoom: Room,
+  mesh: PlayerMesh,
 };
 
 type CreatePlayerParams = {
@@ -169,6 +171,10 @@ export const createPlayer = ({ canvas, scene, config, level }: CreatePlayerParam
   const camera = createCamera({ canvas, scene, position });
   const inputManager = createInputManager();
   
-  const playerInstance = { config, camera, position, inputManager, currentRoom: startingRoom };
+  // Create player mesh at center of main-hall (0, 0, 0)
+  const meshPosition = new Vector3(0, 0, 0);
+  const mesh = createPlayerMesh({ scene, position: meshPosition });
+  
+  const playerInstance = { config, camera, position, inputManager, currentRoom: startingRoom, mesh };
   return playerInstance;
 };

@@ -78,6 +78,9 @@ export const createMeshInstances = (meshFile: string): AbstractMesh[] => {
 export const extractMeshFiles = (levelConfig: { rooms: { sceneObjects?: { type: string, meshFile?: string }[] }[] }): string[] => {
   const meshFiles: string[] = [];
   
+  // Always include player.glb for player mesh
+  meshFiles.push('player.glb');
+  
   for (const roomConfig of levelConfig.rooms) {
     for (const sceneObject of roomConfig.sceneObjects || []) {
       if (sceneObject.type === 'npc' && sceneObject.meshFile) {

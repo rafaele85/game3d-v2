@@ -8,6 +8,7 @@ const COLLIDER_DIAMETER = 1.0;
 const ROTATION_180_DEGREES = Math.PI;
 const ROTATION_90_DEGREES = Math.PI / 2;
 const ROTATION_NEGATIVE_90_DEGREES = -Math.PI / 2;
+const DECIMAL_PRECISION = 3;
 
 export const createNPC = (params: {
   scene: Scene,
@@ -15,7 +16,7 @@ export const createNPC = (params: {
   meshFile: string,
   position: { x: number, z: number, y: number },
   orientation: 'front' | 'back' | 'left' | 'right',
-  moveStrategy: 'random' | 'runTowardsPlayer',
+  moveStrategy: 'random' | 'runTowardsPlayer' | 'stationary',
   collisionRadius: number,
   roomBounds: { minX: number, maxX: number, minZ: number, maxZ: number },
   roomName: string,
@@ -54,6 +55,54 @@ export const createNPC = (params: {
     mesh.setParent(root);
   }
   
+  // Calculate mesh dimensions for debugging (especially for marine/player.glb)
+  if (meshFile === 'player.glb') {
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    let minZ = Number.POSITIVE_INFINITY;
+    let maxZ = Number.NEGATIVE_INFINITY;
+    
+    for (const mesh of meshInstances) {
+      const boundingInfo = mesh.getBoundingInfo();
+      const min = boundingInfo.boundingBox.minimum;
+      const max = boundingInfo.boundingBox.maximum;
+      
+      if (min.x < minX) {
+        minX = min.x;
+      }
+      if (max.x > maxX) {
+        maxX = max.x;
+      }
+      if (min.y < minY) {
+        minY = min.y;
+      }
+      if (max.y > maxY) {
+        maxY = max.y;
+      }
+      if (min.z < minZ) {
+        minZ = min.z;
+      }
+      if (max.z > maxZ) {
+        maxZ = max.z;
+      }
+    }
+    
+    const meshWidth = maxX - minX;
+    const meshHeight = maxY - minY;
+    const meshDepth = maxZ - minZ;
+    
+    // eslint-disable-next-line no-console
+    console.log('🔍 MARINE (player.glb) DIMENSIONS:');
+    // eslint-disable-next-line no-console
+    console.log(`   Width (X):  ${meshWidth.toFixed(DECIMAL_PRECISION)} meters (${minX.toFixed(DECIMAL_PRECISION)} to ${maxX.toFixed(DECIMAL_PRECISION)})`);
+    // eslint-disable-next-line no-console
+    console.log(`   Height (Y): ${meshHeight.toFixed(DECIMAL_PRECISION)} meters (${minY.toFixed(DECIMAL_PRECISION)} to ${maxY.toFixed(DECIMAL_PRECISION)})`);
+    // eslint-disable-next-line no-console
+    console.log(`   Depth (Z):  ${meshDepth.toFixed(DECIMAL_PRECISION)} meters (${minZ.toFixed(DECIMAL_PRECISION)} to ${maxZ.toFixed(DECIMAL_PRECISION)})`);
+  }
+  
   // Apply positioning and rotation AFTER parenting
   root.position = finalPosition;
   
@@ -66,28 +115,27 @@ export const createNPC = (params: {
   
   root.rotation.y = orientationRotations[orientation];
   
-  // Apply proportional scaling if custom height is specified
-  if (height !== undefined) {
+  // Apply proportional scaling if custom height is specified (but not for player.glb)
+  if (height !== undefined && meshFile !== 'player.glb') {
     const currentHeight = NPC_HEIGHT; // 1.1 meters
     const scaleFactor = height / currentHeight;
     root.scaling.setAll(scaleFactor);
     // eslint-disable-next-line no-console
     console.log('📏 Applied proportional scaling:', scaleFactor, 'to achieve', height, 'm height');
+  } else if (meshFile === 'player.glb') {
+    // eslint-disable-next-line no-console
+    console.log('🚫 Skipping scaling for player.glb - keeping original size');
   }
   
   // eslint-disable-next-line no-console
   console.log('🔄 Applied orientation rotation:', orientation, '=', root.rotation.y, 'radians');
   
-  // Debug: Print absolute world coordinates after all transforms
-  root.computeWorldMatrix(true);
+  // Debug: Print calculated world coordinates after all transforms
   // eslint-disable-next-line no-console
-  console.log('🌍 Root node world position:', root.absolutePosition);
+  console.log('🌍 Root node world position (calculated):', finalPosition);
   
-  for (const mesh of meshInstances) {
-    mesh.computeWorldMatrix(true);
-    // eslint-disable-next-line no-console
-    console.log(`🌍 Mesh ${mesh.name} world position:`, mesh.absolutePosition);
-  }
+  // eslint-disable-next-line no-console
+  console.log('🌍 All meshes inherit root world position:', finalPosition);
   
   // eslint-disable-next-line no-console
   console.log('🔗 Parented all meshes to NPC root node');
