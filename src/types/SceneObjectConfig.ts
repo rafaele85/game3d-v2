@@ -8,6 +8,15 @@ type PlaqueConfig = {
   label: string,
 };
 
+type MirrorConfig = {
+  type: 'mirror',
+  wall: 'front' | 'back' | 'left' | 'right',
+  relativeCoordinates: {
+    x: number,
+    y: number,
+  },
+};
+
 type NPCConfig = {
   type: 'npc',
   meshFile: string,
@@ -22,4 +31,4 @@ type NPCConfig = {
   height?: number,
 };
 
-export type SceneObjectConfig = PlaqueConfig | NPCConfig;
+export type SceneObjectConfig = PlaqueConfig | MirrorConfig | NPCConfig;

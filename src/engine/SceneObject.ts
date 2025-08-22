@@ -1,6 +1,7 @@
 import { Scene, Node } from '@babylonjs/core';
 import { RoomConfig } from '../types/RoomConfig.js';
 import { createPlaque } from './Plaque.js';
+import { createMirror } from './Mirror.js';
 import { createNPC, MovingNPC } from './NPC.js';
 
 export const createSceneObjects = (params: {
@@ -24,6 +25,9 @@ export const createSceneObjects = (params: {
     if (objectConfig.type === 'plaque') {
       const plaque = createPlaque({ scene, config, roomCenterPosition, plaqueConfig: objectConfig });
       sceneObjects.push(plaque);
+    } else if (objectConfig.type === 'mirror') {
+      const mirror = createMirror({ scene, config, roomCenterPosition, mirrorConfig: objectConfig });
+      sceneObjects.push(mirror);
     } else if (objectConfig.type === 'npc') {
       // eslint-disable-next-line no-console
       console.log('👹 Creating NPC...');

@@ -60,6 +60,11 @@ const LEVEL_CONFIG: LevelConfig = {
           label: 'MH B 00',
         },
         {
+          type: 'mirror',
+          wall: 'back',
+          relativeCoordinates: { x: 4, y: 0 },
+        },
+        {
           type: 'plaque',
           wall: 'back',
           relativeCoordinates: { x: 0, y: 3 },
